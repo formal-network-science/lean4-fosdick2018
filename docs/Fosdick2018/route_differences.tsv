@@ -1,0 +1,33 @@
+# label	difference	reason
+# Accepted differences between the routes of the formal proofs and those of the paper's proofs
+# (paper_routes.tsv). -X: the paper's proof cites X and the formal proof does not reach it; +X: the
+# formal proof uses X and the paper's argument does not name it. The label * stands for every result.
+# The definitions and the conditions that the paper uses throughout.
+*	+stub_graph_of_graphs	the definition of the graph of graphs, which every statement about it uses
+*	+stub_graph_of_graphs_loop	the rejected swaps in the same definition
+*	+alg_stub	Algorithm 1 is the random walk on the graph of graphs; the statements are made for both
+*	+condition_regular	one of the three conditions of Section 2.1, for a random walk
+*	+condition_connected	one of the three conditions of Section 2.1, for a random walk
+*	+condition_aperiodic	one of the three conditions of Section 2.1, for a random walk
+*	+regular_connected_aperiodic	the three conditions of Section 2.1 together, which the proofs of the theorems verify one by one
+# Lemmas proved for every subspace, as the paper observes after Lemma 2.9 and Lemma 2.16.
+stub_multi_regular	+stub_regular_any	the argument of the paper, made once for every subspace; the lemma is the case of the whole space
+stub_multi_aperiodic	+stub_aperiodic_any	the argument of the paper, made once for every subspace; the lemma is the case of the whole space
+stub_regular_any	-stub_regular	the general claim is proved first, by the argument of Lemma 2.8, and gives the lemma
+stub_aperiodic_any	-stub_aperiodic	the general claim is proved first, by the argument of Lemma 2.9, and gives the lemma
+stub_regular	-stub_multi_regular	the paper repeats the count of Lemma 2.3 ("As in Lemma 2.3"): stub_swaps_count, which both use
+stub_regular	+stub_regular_any	the argument of the paper, made once for every subspace
+stub_aperiodic	-stub_multi_aperiodic	the cycles of length two and three of Lemma 2.5 are in the general claim, for a graph without rejected swaps
+stub_aperiodic	+stub_aperiodic_any	the argument of the paper, made once for every subspace
+stub_multi_noloops_connected	-stub_multi_connected	the paper adjusts the argument of Lemma 2.4, not its statement: the lemmas on one swap that brings two graphs closer are used by both
+vertex_conn	+vertex_conn_any	the argument of the paper, made once for every subspace
+vertex_aperiodic_s	-stub_aperiodic	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the general claim holds them
+vertex_aperiodic_s	-stub_multi_aperiodic	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the general claim holds them
+vertex_aperiodic_s	+vertex_aperiodic_any	the argument of the paper, made once for every subspace
+vertex_regular_s	+vertex_regular_any	the argument of the paper, made once for every subspace
+# Other differences.
+alg_vertex_basic	-swap_table_count	the algorithm draws edges of the vertex-labeled graph: its choices are counted directly, and swap_table_count identifies their number with the paper's number of stub-labeled swaps
+vertex_MCMC_any	+vertex_walk	the steps of the graph of graphs are those of the chain without the acceptance probabilities, whose connectivity and aperiodicity the chain inherits; the paper leaves this implicit
+vertex_MCMC_all	+vertex_walk	the steps of the graph of graphs are those of the chain without the acceptance probabilities, whose connectivity and aperiodicity the chain inherits; the paper leaves this implicit
+loopy_two_two_two_multiedge	+vertex_conn_any	the example is disconnected for both labelings, and the second case follows from the first
+q_simple	+simple_iff	the weights of a simple graph are 0 or 1, off the diagonal

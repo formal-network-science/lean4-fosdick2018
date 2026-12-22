@@ -234,7 +234,8 @@ theorem algorithm2_apply_of_ne {S : Finset (LoopyMultigraph V)} {G G' : S} (hne 
   by_cases h : IsSwap (G : LoopyMultigraph V) G'
   · rw [ite_eq_left h]
     obtain ⟨u, v, x, y, hle, heq⟩ := h
-    rw [algorithm2, swapChain_apply_of_ne isSwapFunction_accept2 hne hle heq, mul_comm (accept2 _ _ _ _ _),
+    rw [algorithm2, swapChain_apply_of_ne isSwapFunction_accept2 hne hle heq,
+      mul_comm (accept2 _ _ _ _ _),
       swapsTo_mul_accept2 hle]
   · rw [ite_eq_right h, algorithm2, swapChain_apply_eq_zero hne h]
 
@@ -243,10 +244,20 @@ omit [Fintype V] in
 stochastic transition matrix. -/
 theorem algorithm2_mem_doublyStochastic (S : Finset (LoopyMultigraph V)) :
     algorithm2 S ∈ doublyStochastic ℝ S := by
-  refine swapChain_mem_doublyStochastic isSwapFunction_accept2
-    (fun G _ u v x y h => (accept2_pos h).le) (fun G _ u v x y h => accept2_le_one h)
-    fun G _ u v x y h _ => ?_
-  rw [mul_comm, swapsTo_mul_accept2 (swap_swap h).1, mul_comm, swapsTo_mul_accept2 h]
+  have hrow := Matrix.mem_rowStochastic_iff_sum.1 (swapChain_mem_rowStochastic (T := S)
+    (fun _ _ _ _ _ _ h => (accept2_pos h).le) fun _ _ _ _ _ _ h => accept2_le_one h)
+  -- All swaps have the same probability, and each swap has its reciprocal.
+  have hs : ∀ G G' : S, algorithm2 S G G' = algorithm2 S G' G := by
+    classical
+    intro G G'
+    by_cases hne : G = G'
+    · rw [hne]
+    rw [algorithm2_apply_of_ne hne, algorithm2_apply_of_ne (Ne.symm hne)]
+    by_cases h : IsSwap (G : LoopyMultigraph V) G'
+    · rw [ite_eq_left h, ite_eq_left h.symm, h.card_eq]
+    · rw [ite_eq_right h, ite_eq_right fun h' => h h'.symm]
+  refine mem_doublyStochastic_iff_sum.2 ⟨hrow.1, hrow.2, fun G => ?_⟩
+  exact (sum_congr rfl fun G' _ => hs G' G).trans (hrow.2 G)
 
 /-- **Lemma 2.16** (`vertex_regular_s`). A Markov chain on the vertex-labeled loopy multigraphs,
 multigraphs or simple graphs with transition probabilities given by Algorithm 2 has a doubly
@@ -281,7 +292,7 @@ theorem theorem2_17 {κ : Kind} (hκ : κ = .loopyMultigraph ∨ κ = .multigrap
     rcases hκ with rfl | rfl | rfl
     exacts [(lemma2_14 k).1, (lemma2_14 k).2.1, (lemma2_14 k).2.2]
   have hκ' : κ = .simple ∨ κ = .multigraph ∨ κ = .loopyMultigraph := by tauto
-  exact isUniformSampler_swapChain (vertexSpace_subset κ k) h hds hconn (lemma2_15 hκ' h).1
+  exact isUniformSampler_swapChain (vertexSpace_subset κ k) h hds hconn (lemma2_15 h).1
     (fun G _ u v x y h => (accept2_pos h).le) (fun G _ u v x y h => accept2_le_one h)
     fun G _ u v x y h _ => accept2_pos h
 

@@ -32,7 +32,9 @@ swap_creates_multiedge	claim	0
 condition_regular	claim	0	
 condition_connected	claim	0	
 condition_aperiodic	claim	0	
+regular_uniform	claim	0	
 three_conditions	claim	0	
+regular_connected_aperiodic	claim	1	regular_uniform,three_conditions
 # Section 2.2. stub_swaps_count, stub_permute, stub_lift and stub_single_edge are steps of the proofs.
 stub_loopy_graph_of_graphs	definition	0	
 stub_swaps_count	step	1	
@@ -84,6 +86,7 @@ vertex_MCMC_all	theorem	1	vertex_aperiodic_s,vertex_conn,vertex_regular_s,three_
 EdgeSwapCases	figure	0	
 accept3_eq	claim	0	
 alg_vertex_complex_apply	claim	0	
+alg_vertex_complex_symm	claim	0	
 alg_vertex_complex_any	claim	0	
 alg_vertex_complex	claim	0	
 # Section 2.5.

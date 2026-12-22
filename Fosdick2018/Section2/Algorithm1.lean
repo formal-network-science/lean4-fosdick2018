@@ -41,8 +41,8 @@ theorem randomWalk_mem_rowStochastic [DecidableEq S] {W : Matrix S S ℕ}
   have : ((∑ j, W i j : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (hW i).ne'
   exact_mod_cast this
 
-/-- **Section 2.1** (`regular_connected_aperiodic`). A random walk on a regular directed graph that is
-strongly connected and aperiodic is ergodic, with a uniform stationary distribution. -/
+/-- **Section 2.1** (`regular_connected_aperiodic`). A random walk on a regular directed graph that
+is strongly connected and aperiodic is ergodic, with a uniform stationary distribution. -/
 theorem isUniformSampler_randomWalk [Nonempty S] {W : Matrix S S ℕ} (hreg : IsRegularDigraph W)
     (hconn : StronglyConnected W) (haper : Aperiodic W) : IsUniformSampler (randomWalk W) := by
   obtain ⟨d, hd⟩ := hreg
@@ -117,7 +117,8 @@ theorem isUniformSampler_algorithm1 {T : Finset (LoopyMultigraph (Stub k))}
   have : Nonempty T := hne.to_subtype
   by_cases hM : 2 ≤ numEdges k
   · rw [algorithm1_eq_randomWalk hT hM]
-    exact isUniformSampler_randomWalk ⟨_, regular_of_subset hT⟩ hconn (aperiodic_of_subset hT hM hne)
+    exact isUniformSampler_randomWalk ⟨_, regular_of_subset hT⟩ hconn
+      (aperiodic_of_subset hT hM hne)
   · refine isUniformSampler_of_card_eq_one ?_
       (swapChain_mem_rowStochastic (fun _ _ _ _ _ _ _ => zero_le_one) fun _ _ _ _ _ _ _ => le_rfl)
     rw [Fintype.card_coe]
@@ -161,7 +162,7 @@ theorem theorem2_12 {κ : Kind} (hκ : κ = .multigraph ∨ κ = .simple)
     · exact lemma2_10 k
     · exact lemma2_11 k
   have key : 2 ≤ numEdges k → IsUniformSampler (randomWalk (graphOfGraphs (stubSpace κ k))) :=
-    fun hM => isUniformSampler_randomWalk hreg hconn ((lemma2_9 hκ.symm h).1 hM)
+    fun hM => isUniformSampler_randomWalk hreg hconn ((lemma2_9 h).1 hM)
   refine ⟨key, ?_⟩
   by_cases hM : 2 ≤ numEdges k
   · rw [algorithm1_eq_randomWalk (stubSpace_subset κ k) hM]
@@ -169,6 +170,6 @@ theorem theorem2_12 {κ : Kind} (hκ : κ = .multigraph ∨ κ = .simple)
   · refine isUniformSampler_of_card_eq_one ?_
       (swapChain_mem_rowStochastic (fun _ _ _ _ _ _ _ => zero_le_one) fun _ _ _ _ _ _ _ => le_rfl)
     rw [Fintype.card_coe]
-    exact (lemma2_9 hκ.symm h).2 (by omega)
+    exact (lemma2_9 h).2 (by omega)
 
 end Fosdick2018

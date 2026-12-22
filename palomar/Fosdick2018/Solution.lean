@@ -212,11 +212,12 @@ theorem lemma2_8 (k : V → ℕ) :
 
 /-- **Lemma 2.9** (`stub_aperiodic`). The graph of stub-labeled simple graphs and the graph of
 stub-labeled multigraphs are aperiodic graphs (with the convention of Lemma 2.5 on graphs with a
-single edge). -/
-theorem lemma2_9 {κ : Kind} (hκ : κ = .simple ∨ κ = .multigraph) (h : (stubSpace κ k).Nonempty) :
+single edge). The same holds for the stub-labeled graphs of the other kinds. -/
+theorem lemma2_9 {κ : Kind} (_hκ : κ = .simple ∨ κ = .multigraph)
+    (h : (stubSpace κ k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (graphOfGraphs (stubSpace κ k))) ∧
       (numEdges k < 2 → #(stubSpace κ k) = 1) :=
-  Fosdick2018.lemma2_9 hκ h
+  Fosdick2018.lemma2_9 h
 
 /-- **Lemma 2.10** (`stub_multi_noloops_connected`). The graph of stub-labeled multigraphs is a
 strongly connected graph. -/
@@ -277,12 +278,12 @@ theorem lemma2_14 (k : V → ℕ) :
 
 /-- **Lemma 2.15** (`vertex_aperiodic_s`). The graphs of vertex-labeled simple graphs, of
 vertex-labeled multigraphs and of vertex-labeled loopy multigraphs are aperiodic graphs (with the
-convention of Lemma 2.5 on graphs with a single edge). -/
-theorem lemma2_15 {κ : Kind} (hκ : κ = .simple ∨ κ = .multigraph ∨ κ = .loopyMultigraph)
-    (h : (vertexSpace κ k).Nonempty) :
+convention of Lemma 2.5 on graphs with a single edge). The same holds for loopy graphs. -/
+theorem lemma2_15 {κ : Kind}
+    (_hκ : κ = .simple ∨ κ = .multigraph ∨ κ = .loopyMultigraph) (h : (vertexSpace κ k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (vertexGraphOfGraphs k (vertexSpace κ k))) ∧
       (numEdges k < 2 → #(vertexSpace κ k) = 1) :=
-  Fosdick2018.lemma2_15 hκ h
+  Fosdick2018.lemma2_15 h
 
 /-- **Section 2.4** (`vertex_walk`). The random walk on the graph of the vertex-labeled graphs of a
 space is the chain that makes every swap within the space, applied to the vertex-labeled graphs. -/
@@ -586,6 +587,7 @@ theorem conversion_unbounded (B : ℕ) :
       B * numLabelings ![m, m] G ≤ numLabelings ![m, m] H :=
   Fosdick2018.conversion_unbounded B
 
+omit [DecidableEq V] in
 /-- **Section 4** (`p_simple`). The number of vertex-labeled simple graphs that correspond to an
 unlabeled graph `G` on `n` vertices is `n! / |Aut(G)|`. The paper describes `|Aut(G)|` itself as the
 number of distinguishable vertex labelings of `G`. -/
@@ -625,10 +627,10 @@ theorem mean_assortativity_sign :
 /-- **Section 5.3** (`expected_edges`). Over the stub-labeled loopy multigraphs the expected number
 of edges between two vertices `i ≠ j` is `k_i k_j / (2M - 1)`, and the expected entry `A_ii` is `k_i
 (k_i - 1) / (2M - 1)`. The paper gives `k_i k_j / 2M`. -/
-theorem stubExpectation_adjacency (heven : Even (∑ i, k i)) (hM : 0 < numEdges k) (i j : V) :
+theorem stubExpectation_adjacency (heven : Even (∑ i, k i)) (i j : V) :
     stubExpectation k (fun G => adjacency G i j) =
       (if i = j then (k i * (k i - 1) : ℝ) else k i * k j) / (2 * numEdges k - 1) :=
-  Fosdick2018.stubExpectation_adjacency heven hM i j
+  Fosdick2018.stubExpectation_adjacency heven i j
 
 /-- **Section 5.3** (`simple_expectation`). For bounded degree sequences the expected number of
 edges between two vertices in the space of simple graphs is asymptotically `k_i k_j / 2M`: the

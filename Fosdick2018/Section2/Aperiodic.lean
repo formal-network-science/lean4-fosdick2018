@@ -91,7 +91,7 @@ theorem card_stubSpace_le_one (hM : numEdges k < 2) : #(stubSpace .loopyMultigra
       have hba : a ≠ b := by
         rintro rfl; simpa [count_toMultiset_mk] using hE1 a
       have := hF1 b
-      simp [count_toMultiset_mk, hbc, hba.symm] at this
+      simp [hbc, hba.symm] at this
 
 theorem card_eq_one_of_subset {T : Finset (LoopyMultigraph (Stub k))}
     (hT : T ⊆ stubSpace .loopyMultigraph k) (hM : numEdges k < 2) (hne : T.Nonempty) : #T = 1 :=
@@ -108,8 +108,8 @@ theorem lemma2_5 (h : (stubSpace .loopyMultigraph k).Nonempty) :
 
 /-- **Lemma 2.9** (`stub_aperiodic`). The graph of stub-labeled simple graphs and the graph of
 stub-labeled multigraphs are aperiodic graphs (with the convention of Lemma 2.5 on graphs with a
-single edge). -/
-theorem lemma2_9 {κ : Kind} (hκ : κ = .simple ∨ κ = .multigraph) (h : (stubSpace κ k).Nonempty) :
+single edge). The same holds for the stub-labeled graphs of the other kinds. -/
+theorem lemma2_9 {κ : Kind} (h : (stubSpace κ k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (graphOfGraphs (stubSpace κ k))) ∧
       (numEdges k < 2 → #(stubSpace κ k) = 1) := by
   exact ⟨fun hM => aperiodic_of_subset (stubSpace_subset κ k) hM h,
@@ -143,9 +143,8 @@ theorem aperiodic_vertexGraphOfGraphs {S : Finset (LoopyMultigraph V)}
 
 /-- **Lemma 2.15** (`vertex_aperiodic_s`). The graphs of vertex-labeled simple graphs, of
 vertex-labeled multigraphs and of vertex-labeled loopy multigraphs are aperiodic graphs (with the
-convention of Lemma 2.5 on graphs with a single edge). -/
-theorem lemma2_15 {κ : Kind} (hκ : κ = .simple ∨ κ = .multigraph ∨ κ = .loopyMultigraph)
-    (h : (vertexSpace κ k).Nonempty) :
+convention of Lemma 2.5 on graphs with a single edge). The same holds for loopy graphs. -/
+theorem lemma2_15 {κ : Kind} (h : (vertexSpace κ k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (vertexGraphOfGraphs k (vertexSpace κ k))) ∧
       (numEdges k < 2 → #(vertexSpace κ k) = 1) := by
   refine ⟨fun hM => aperiodic_vertexGraphOfGraphs (vertexSpace_subset κ k) hM h, fun hM => ?_⟩

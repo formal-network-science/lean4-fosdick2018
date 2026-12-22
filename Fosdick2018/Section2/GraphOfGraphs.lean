@@ -169,8 +169,8 @@ theorem aperiodic_randomWalk_iff (W : Matrix S S ℕ) :
   exact ⟨.mono (randomWalk_nonneg W) (fun _ _ => Nat.zero_le _) fun _ _ => randomWalk_pos_iff.1,
     .mono (fun _ _ => Nat.zero_le _) (randomWalk_nonneg W) fun _ _ => randomWalk_pos_iff.2⟩
 
-/-- The uniform distribution is a stationary distribution of a doubly stochastic transition matrix
-(`regular_uniform`). -/
+/-- **Section 2.1** (`regular_uniform`). The uniform distribution is a stationary distribution of a
+doubly stochastic transition matrix, the random walk on a regular directed graph among them. -/
 theorem vecMul_uniform_of_mem_doublyStochastic {P : Matrix S S ℝ} (hP : P ∈ doublyStochastic ℝ S) :
     Matrix.vecMul (fun _ => 1 / (Fintype.card S : ℝ)) P = fun _ => 1 / (Fintype.card S : ℝ) := by
   ext j

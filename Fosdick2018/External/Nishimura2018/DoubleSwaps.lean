@@ -269,7 +269,8 @@ theorem nish_reach_of_simple [Fintype V] {G S : Finset (Sym2 V)} {x y z : V}
 
 /-- When the degrees are those of a simple graph `S`, and the positive degrees are not all `2` and
 not all `n - 1`, for `n` the number of vertices of positive degree, any loopy graph is transformed
-into any other by double edge swaps. The source does not set aside the vertices of degree zero.
+into any other by double edge swaps. The corollary of the source does
+not set aside the vertices of degree zero; its algorithm counts only the positive degrees.
 
 Proof: an argument of this formalization. Double edge swaps and triangle-loop swaps transform `G`
 into `H` (`connected_tripleSwaps`), and each triangle-loop swap is a sequence of double edge swaps
