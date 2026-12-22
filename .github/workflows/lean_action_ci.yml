@@ -21,12 +21,30 @@ jobs:
           df -h /
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
-      # formalize-math-paper adds its checks here (its assets/lean_action_ci.yml), with its
-      # `ProjectName` the root Fosdick2018
-      # and its `PaperName` the paper Fosdick2018:
-      # the audit of every module of Fosdick2018/,
-      # of palomar/Fosdick2018/Solution.lean
-      # and of the libraries this repository requires (lean4-netsci, docs/CONVENTIONS.md,
-      # Section 3); the route check of docs/Fosdick2018/paper_routes.tsv;
-      # the copy of Fosdick2018/Defs.lean
-      # in palomar/Fosdick2018/Challenge.lean; the links and the tables.
+      # The audit sees a module's proofs only through its own `import all` line: every module of
+      # Fosdick2018/ and the Solution in palomar/, but no Challenge (it holds a copy of the paper's
+      # definitions).
+      - name: Check that the audit imports every module of the library
+        run: >-
+          diff <({ find Fosdick2018 -name '*.lean'; cd palomar && find . -name Solution.lean; }
+          | sed 's#^\./##; s/\.lean$//; s#/#.#g' | sort)
+          <(grep -E '^import all Fosdick2018\.' scripts/Audit.lean
+          | sed 's/^import all //' | sort)
+      - name: Build the libraries this repository requires, which the audit imports in full
+        run: >-
+          lake build NetworkScience NetSciNetworkGeneration NetSciCommunityDetection NetSciSbm MarkovChains
+          Karrer2011 Peixoto2012
+      - name: Audit axioms and dependencies
+        run: lake env lean scripts/Audit.lean
+      - name: Check that the proofs follow the routes of the paper's proofs
+        run: >-
+          python3 scripts/route_check.py check docs/Fosdick2018/paper_routes.tsv
+          --accept docs/Fosdick2018/route_differences.tsv
+      - name: Check that the Challenge's copy of the shared definitions is current
+        run: python3 scripts/sync_challenge_defs.py --check
+      - name: Check that the documentation's links to the code are current
+        run: python3 scripts/linkify_docs.py --check
+      - name: Check the Markdown tables
+        run: >-
+          python3 scripts/check_md_tables.py README.md docs/Fosdick2018/REPORT.md
+          docs/Fosdick2018/CREDITS.md

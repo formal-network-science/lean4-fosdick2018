@@ -1,0 +1,545 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Fosdick, Larremore, Nishimura and Ugander 2018: configuration models"
+  description: >-
+    A Lean 4 formalization of Bailey K. Fosdick, Daniel B. Larremore, Joel Nishimura and Johan Ugander,
+    "Configuring Random Graph Models with Fixed Degree Sequences" (SIAM Review 60, 315-355, 2018), on
+    the uniform distributions over the graphs with given degrees and on the Markov chains that sample them.
+
+
+    Proved: the graph of graphs of the double edge swaps is regular, strongly connected and aperiodic for
+    the stub-labeled simple graphs, multigraphs and loopy multigraphs, so that Algorithm 1 samples these
+    spaces uniformly; the acceptance probabilities of Algorithm 2 and of the supplementary algorithm make
+    them uniform samplers of the vertex-labeled spaces; the numbers of stub labelings of a vertex-labeled
+    graph; the exceptions to connectivity for loopy graphs without multiedges, and the samplers that also
+    swap triangles and self-loops; the samplers of connected graphs; and the claims on assortativity and
+    modularity.
+
+
+    The numbered results are correct, up to graphs with fewer than two edges. Several claims in running text
+    are false as printed, among them the expected number of edges behind modularity and the count of the
+    swaps that create self-loops. Each is proved in its closest correct form. The results from the literature that the paper uses are
+    proved too.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C80", "05C07", "05C30", "05C82", "60J10", "65C05", "65C40", "91D30"]
+
+sources:
+  - title: "Configuring Random Graph Models with Fixed Degree Sequences"
+    authors:
+      - "Bailey K. Fosdick"
+      - "Daniel B. Larremore"
+      - "Joel Nishimura"
+      - "Johan Ugander"
+    id: "doi:10.1137/16M1087175"
+    type: "article"
+    location: "SIAM Review 60(2), 315-355 (2018); LaTeX source of arXiv:1608.00607v3"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Constrained switchings in graphs"
+    authors:
+      - "R. Taylor"
+    id: "doi:10.1007/BFb0091828"
+    type: "article"
+    location: "Combinatorial Mathematics VIII, Lecture Notes in Mathematics 884, 314-336 (1981)"
+    relationship: "background"
+    note: >-
+      Double edge swaps connect the simple graphs with given degrees, from the repository
+      lean4-peixoto2012, and the connected ones, proved by an argument of this formalization. The source
+      was read in its abstract only.
+  - title: "Poznamka o existenci konecnych grafu"
+    authors:
+      - "Vaclav Havel"
+    type: "article"
+    location: "Casopis pro pestovani matematiky 80, 477-480 (1955)"
+    relationship: "background"
+    note: >-
+      The Havel-Hakimi algorithm, proved by Havel's exchange argument at an arbitrary vertex.
+  - title: "On realizability of a set of integers as degrees of the vertices of a linear graph. I"
+    authors:
+      - "S. L. Hakimi"
+    id: "doi:10.1137/0110037"
+    type: "article"
+    location: "Journal of the Society for Industrial and Applied Mathematics 10, 496-506 (1962)"
+    relationship: "background"
+    note: "The same algorithm, at a vertex of the largest degree."
+  - title: "The connectivity of graphs of graphs with self-loops and a given degree sequence"
+    authors:
+      - "Joel Nishimura"
+    id: "arXiv:1701.04888"
+    type: "article"
+    location: "Journal of Complex Networks 6, 927-947 (2018)"
+    relationship: "background"
+    note: >-
+      The connectivity of the loopy graphs without multiedges, by double edge swaps with exceptions and by
+      double edge swaps and triangle-loop swaps for all degrees, proved by arguments of this formalization.
+  - title: "A Markov chain Monte Carlo method for generating random (0,1)-matrices with given marginals"
+    authors:
+      - "A. Ramachandra Rao"
+      - "Rabindranath Jana"
+      - "Suraj Bandyopadhyay"
+    type: "article"
+    location: "Sankhya: The Indian Journal of Statistics, Series A 58, 225-242 (1996)"
+    relationship: "background"
+    note: >-
+      Double edge swaps and reversals of directed triangles connect the simple directed graphs with given
+      in- and out-degrees, proved by an argument of this formalization. The source was not consulted.
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-peixoto2012"
+    relationship: "builds-on"
+    note: >-
+      Lean 4: double edge swaps connect the simple graphs with given degrees, which Lemma 2.11 uses.
+  - id: "https://github.com/google-deepmind/formal-papers-2026/tree/main/arxiv/2610.09506"
+    relationship: "independent"
+    note: >-
+      Lean 4 (2026): the switch chain on simple graphs is irreducible, with bounds on its mixing time, by
+      its README. Not consulted.
+
+status:
+  scope: >-
+    Every mathematical claim that the paper makes itself is stated and proved: the numbered results, the algorithms, the
+    displayed equations, the figures that show graphs and swaps, and the claims in running text, footnotes
+    and the supplementary material; the claims that are false as printed in the closest correct form. The
+    results from the literature that the paper uses are proved, with no assumption. Not formalized: the
+    applications to data, the statements about running times and mixing times, claims without a precise
+    statement, results that the paper quotes without using them, and the open questions (the report's
+    Section 9).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.354, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper): a main session
+        that wrote the inventory, the statements and part of the proofs and coordinated sub-agents
+        (17 in all, at most 5 at once): independent reviewers of the statements, provers
+        working in parallel, a literature search, and independent reviewers of the proofs, of the findings
+        and of the account of the literature.
+      cost:
+        wall_time: "2.4 h elapsed, 3.3 h of work of the sub-agents"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill, in
+        the collection's conventions: every cited result proved, the closest correct version of each
+        claim that is false as printed, fidelity to the paper before anything else.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper and the conventions; Claude Code, with Claude Opus 5.6, wrote the
+    formalization and the documents, with independent agent reviews of the statements, the proofs, the
+    findings and the literature. No person has reviewed the proofs. See docs/Fosdick2018/CREDITS.md in the
+    repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    The numbered results are stated as in the paper. Claims in running text that are false as printed are
+    proved in their closest correct form; the E-numbers are those of docs/Fosdick2018/REPORT.md, Section
+    3, which has the counterexamples. Self-loops and multiedges together, not each alone, are more common
+    among the vertex-labeled graphs (E1). Graphs that are not simple are asymptotically few if and only if
+    the sum of k_i(k_i - 1) is o(M) (E2). The number of swaps that create self-loops depends on the
+    multiplicities of the edges (E3). The diameter of the vertex-labeled graph of graphs is at most that of
+    the stub-labeled one, and can be equal (E5). For loopy graphs without multiedges the exceptions to
+    connectivity are read on the positive degrees, and double edge swaps do not always connect the
+    connected ones (E6). The flipper chain has a uniform stationary distribution when every path is proposed
+    with the same probability in every graph (E7). The expected number of edges between two vertices over the stub-labeled loopy
+    multigraphs is k_i k_j/(2M - 1) (E12). Other corrected formulas and claims, which are not in the
+    Challenge, are listed in the report, Section 6.
+
+
+    Readings: a loopy multigraph is a finite multiset of unordered pairs of vertices, and a stub-labeled
+    graph is a perfect matching of the stubs. A self-loop counts twice in the adjacency matrix that
+    modularity uses. Lemmas 2.5, 2.9 and 2.15 call the graph of graphs aperiodic when the graphs have at
+    least two edges; with fewer, the space has one element. For the random walk, Theorems 2.6 and 2.12
+    assume two edges, since otherwise there is no swap; the algorithms need no such assumption. "Ergodic
+    with a uniform stationary distribution" means that the uniform distribution is the only stationary one and
+    that the chain converges to it from every initial graph.
+
+
+    There is no departure from the paper's proofs of its numbered results. Organization: the paper proves
+    regularity and aperiodicity space by space and remarks that the proofs apply to any subspace; regularity
+    is proved once for every subspace, and aperiodicity for every subspace from Lemma 2.5, by the argument
+    of Lemma 2.9. Equations (1) to (3) are special cases of (4), whose count the paper
+    makes in two steps. For most claims in running text the paper gives no argument, and the proofs are the
+    formalization's own.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agents, first round: the statements and the Challenge against the LaTeX source of the paper"
+    - "Claude Opus 5.6 sub-agents, second round: the proofs against the paper's arguments, by sections"
+    - "Claude Opus 5.6 sub-agent, third round: the statements and proofs added or changed after the second round"
+    - "Claude Opus 5.6 sub-agent: the findings of the report, recomputed from the LaTeX source"
+    - "Claude Opus 5.6 sub-agent: the report's account of the literature against the sources"
+  notes: >-
+    Independent agents checked the statements against the LaTeX source of the paper before they were
+    proved, compared the proofs with the paper's arguments, and checked the findings of the report. No
+    person has reviewed the work.
+
+alignment:
+  namespace: "Fosdick2018Challenge"
+  statements:
+    - source: "Section 1.2"
+      lean: "Fosdick2018Challenge.isSymm_iff_existsUnique_weight"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "vertex-labeled graphs and symmetric adjacency matrices are in bijection"
+    - source: "Section 1.1"
+      lean: "Fosdick2018Challenge.degree_eq_sum_weight"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "compared theorem: the degree is the row sum of the adjacency matrix"
+    - source: "Definition 1.3"
+      lean: "Fosdick2018Challenge.unlabel_eq_iff_weight"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "stub-isomorphic graphs are those with the same adjacency matrix"
+    - source: "Definition 1.1"
+      lean: "Fosdick2018Challenge.mem_vertexSpace"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "compared theorem: the elements of the vertex-labeled spaces"
+    - source: "Definition 1.2"
+      lean: "Fosdick2018Challenge.mem_stubSpace"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "compared theorem: the elements of the stub-labeled spaces"
+    - source: "Section 2.1"
+      lean: "Fosdick2018Challenge.IsSwap.degree_eq"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "a double edge swap preserves the degrees"
+    - source: "Section 1.2, Figure 1"
+      lean: "Fosdick2018Challenge.fig1_vertex_count"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the counts of vertex-labeled graphs with the degrees {2,2,1,1}"
+    - source: "Section 1.2, Figure 1"
+      lean: "Fosdick2018Challenge.fig1_stub_count"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the counts of stub-labeled graphs with the degrees {2,2,1,1}"
+    - source: "Section 1.3"
+      lean: "Fosdick2018Challenge.stubSpace_nonempty_iff"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "stub matching requires only an even number of stubs"
+    - source: "Sections 1.3 and 3.1"
+      lean: "Fosdick2018Challenge.stubMatching_uniform"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "stub matching samples uniformly from the stub-labeled loopy multigraphs"
+    - source: "Section 1.3"
+      lean: "Fosdick2018Challenge.nonsimple_small_iff"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "when the graphs that are not simple are asymptotically few (E2)"
+    - source: "Section 1.3"
+      lean: "Fosdick2018Challenge.nonsimple_not_small"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "they are not few when all degrees are two (E2)"
+    - source: "Definition 2.2"
+      lean: "Fosdick2018Challenge.graphOfGraphs_loopyMultigraph"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the graph of stub-labeled loopy multigraphs"
+    - source: "Definition 2.7"
+      lean: "Fosdick2018Challenge.graphOfGraphs_apply_of_ne"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the edges between different graphs"
+    - source: "Definition 2.7"
+      lean: "Fosdick2018Challenge.graphOfGraphs_apply_self"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the self-loops: swaps that would leave the space"
+    - source: "Section 2.1"
+      lean: "Fosdick2018Challenge.isUniformSampler_of_doublyStochastic"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the three conditions for uniform sampling"
+    - source: "Lemma 2.3"
+      lean: "Fosdick2018Challenge.lemma2_3"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "regularity, stub-labeled loopy multigraphs"
+    - source: "Lemma 2.4"
+      lean: "Fosdick2018Challenge.lemma2_4"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "connectivity, stub-labeled loopy multigraphs"
+    - source: "Lemma 2.5"
+      lean: "Fosdick2018Challenge.lemma2_5"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "aperiodicity, stub-labeled loopy multigraphs"
+    - source: "Algorithm 1"
+      lean: "Fosdick2018Challenge.algorithm1_eq_randomWalk"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Algorithm 1 is the random walk on the graph of graphs"
+    - source: "Theorem 2.6"
+      lean: "Fosdick2018Challenge.theorem2_6"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "uniform sampling of stub-labeled loopy multigraphs"
+    - source: "Lemma 2.8"
+      lean: "Fosdick2018Challenge.lemma2_8"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "regularity, stub-labeled simple graphs and multigraphs"
+    - source: "Lemma 2.9"
+      lean: "Fosdick2018Challenge.lemma2_9"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "aperiodicity, stub-labeled simple graphs and multigraphs"
+    - source: "Lemma 2.10"
+      lean: "Fosdick2018Challenge.lemma2_10"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "connectivity, stub-labeled multigraphs"
+    - source: "Lemma 2.11"
+      lean: "Fosdick2018Challenge.lemma2_11"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "connectivity, stub-labeled simple graphs"
+    - source: "Theorem 2.12"
+      lean: "Fosdick2018Challenge.theorem2_12"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "uniform sampling of stub-labeled multigraphs and simple graphs"
+    - source: "Section 2.3"
+      lean: "Fosdick2018Challenge.isUniformSampler_algorithm1"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Algorithm 1 on any connected subspace"
+    - source: "Lemma 2.14"
+      lean: "Fosdick2018Challenge.lemma2_14"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "connectivity, vertex-labeled spaces"
+    - source: "Lemma 2.15"
+      lean: "Fosdick2018Challenge.lemma2_15"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "aperiodicity, vertex-labeled spaces"
+    - source: "Section 2.4"
+      lean: "Fosdick2018Challenge.randomWalk_vertexGraphOfGraphs"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the random walk on the vertex-labeled graph of graphs"
+    - source: "Lemma 2.16, table"
+      lean: "Fosdick2018Challenge.ncard_isSwap_unlabel"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the numbers of stub-labeled swaps between two vertex-labeled graphs"
+    - source: "Lemma 2.16, table"
+      lean: "Fosdick2018Challenge.swapsTo_mul_accept2"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the product of the factors in each row is one"
+    - source: "Section 2.4"
+      lean: "Fosdick2018Challenge.algorithm2_apply_of_ne"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Algorithm 2 makes every swap with probability 1/(M(M-1))"
+    - source: "Lemma 2.16"
+      lean: "Fosdick2018Challenge.lemma2_16"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Algorithm 2 has a doubly stochastic transition matrix"
+    - source: "Theorem 2.17"
+      lean: "Fosdick2018Challenge.theorem2_17"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "uniform sampling of the vertex-labeled spaces by Algorithm 2"
+    - source: "Section 2.4"
+      lean: "Fosdick2018Challenge.algorithm2_mem_doublyStochastic"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Lemma 2.16 for any subspace"
+    - source: "Section 2.4"
+      lean: "Fosdick2018Challenge.isUniformSampler_algorithm2"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Algorithm 2 on any connected subspace"
+    - source: "Algorithm SM1"
+      lean: "Fosdick2018Challenge.isUniformSampler_algorithm3_vertexSpace"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "uniform sampling of the vertex-labeled spaces"
+    - source: "Algorithm SM1"
+      lean: "Fosdick2018Challenge.isUniformSampler_algorithm3"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the same on any connected subspace"
+    - source: "Section 2.3, footnote"
+      lean: "Fosdick2018Challenge.ncard_swaps_creating_loops"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "the number of swaps that create self-loops (E3)"
+    - source: "Section 2.3, footnote"
+      lean: "Fosdick2018Challenge.loop_swaps_not_constant"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "this number depends on the multigraph (E3)"
+    - source: "Section 2.4, footnote"
+      lean: "Fosdick2018Challenge.swapsWithin_singleLoops"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "connectivity with at most one self-loop at each vertex"
+    - source: "Section 2.5"
+      lean: "Fosdick2018Challenge.ediam_swapGraph_le"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "the vertex-labeled diameter is at most the stub-labeled one (E5)"
+    - source: "Section 2.5"
+      lean: "Fosdick2018Challenge.ediam_swapGraph_eq"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "the two diameters can be equal (E5)"
+    - source: "Section 3.1"
+      lean: "Fosdick2018Challenge.rejection_exponential"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "rejection sampling can take exponential time"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.loopy_connected"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "connectivity of loopy graphs, exceptions on the positive degrees (E6)"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.loopy_disconnected_iff"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "the exceptions are exactly these (E6)"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.loopy_disconnected_zero"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "counterexample with a vertex of degree zero (E6)"
+    - source: "Section 5.1, footnote"
+      lean: "Fosdick2018Challenge.isUniformSampler_loopy"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "uniform sampling of loopy graphs when their space is connected"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.isUniformSampler_triangleLoop_vertex"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Algorithm 2 with triangle-loop swaps, for all degree sequences"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.isUniformSampler_triangleLoop_stub"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "Algorithm 1 with triangle-loop swaps, for all degree sequences"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.connectedSpace_connected"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "connectivity of the connected simple graphs, multigraphs and loopy multigraphs"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.connected_loopy_disconnected"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "the connected loopy graphs with the degrees {3,3,1,1} are not connected by swaps (E6)"
+    - source: "Section 3.2"
+      lean: "Fosdick2018Challenge.isUniformSampler_connected"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "uniform sampling of the same connected graphs"
+    - source: "Equation (1)"
+      lean: "Fosdick2018Challenge.equation1"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "stub labelings of a simple graph"
+    - source: "Equation (2)"
+      lean: "Fosdick2018Challenge.equation2"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "stub labelings of a loopy graph"
+    - source: "Equation (3)"
+      lean: "Fosdick2018Challenge.equation3"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "stub labelings of a multigraph"
+    - source: "Equation (4)"
+      lean: "Fosdick2018Challenge.equation4"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "stub labelings of a loopy multigraph"
+    - source: "Sections 1.2 and 4"
+      lean: "Fosdick2018Challenge.numLabelings_le"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "simple graphs have the most stub labelings"
+    - source: "Sections 1.2 and 4"
+      lean: "Fosdick2018Challenge.mean_stubSpace_simple"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "both labelings give the same distribution on simple graphs"
+    - source: "Section 1.2"
+      lean: "Fosdick2018Challenge.nonsimple_more_common"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "graphs that are not simple are more common among vertex-labeled graphs"
+    - source: "Section 1.2"
+      lean: "Fosdick2018Challenge.nonsimple_vastly_more_common"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "for some degree sequences by any factor in the odds"
+    - source: "Section 1.2"
+      lean: "Fosdick2018Challenge.loops_less_common"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "self-loops alone can be less common (E1)"
+    - source: "Section 4"
+      lean: "Fosdick2018Challenge.card_iso"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the number of labelings of an unlabeled graph"
+    - source: "Section 5.1"
+      lean: "Fosdick2018Challenge.abs_assortativity_le"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the assortativity is between -1 and 1"
+    - source: "Section 5.2"
+      lean: "Fosdick2018Challenge.mean_assortativity"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "its mean over the stub-labeled loopy multigraphs is -1/(2M-1)"
+    - source: "Section 5.1"
+      lean: "Fosdick2018Challenge.mean_assortativity_sign"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the choice of the space can change the sign of the mean"
+    - source: "Section 5.3"
+      lean: "Fosdick2018Challenge.stubExpectation_adjacency"
+      module: "Fosdick2018.Challenge"
+      status: "proved, corrected"
+      note: "the expected number of edges is k_i k_j/(2M-1) (E12)"
+    - source: "Section 5.3"
+      lean: "Fosdick2018Challenge.mean_weight_simple"
+      module: "Fosdick2018.Challenge"
+      status: "proved"
+      note: "the expected number of edges for simple graphs with bounded degrees"
+
+acknowledgements: >-
+  Mathlib (matrices, multisets, unordered pairs, perfect matchings and simple graphs). The package
+  MarkovChains (https://github.com/vltanh/lean4-markov-chains), for the convergence of finite Markov
+  chains, and the repository lean4-peixoto2012
+  (https://github.com/formal-network-science/lean4-peixoto2012), for the connectivity of the simple graphs
+  with given degrees under double edge swaps.

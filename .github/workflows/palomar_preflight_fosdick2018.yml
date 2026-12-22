@@ -1,0 +1,24 @@
+name: Palomar preflight (Fosdick2018)
+
+# Runs Palomar's complete mechanical verification of the submission of Fosdick et al. 2018 on this commit,
+# as the registry does after a submission, and publishes its report as an artifact. The verifier
+# fetches the repository anonymously, so the repository must be public. A run can take hours, so it
+# only runs on demand. `options` names the paper's Comparator configuration and metadata, in
+# palomar/Fosdick2018/. `uses` and `pipeline_commit` pin the same PalomarSubmission commit.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@44e9b92236abf993fa0e97c7d01046bd661a8d61
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: 44e9b92236abf993fa0e97c7d01046bd661a8d61
+      request_id: fosdick18pf1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"palomar/Fosdick2018/comparator.json","formalization_metadata_path":"palomar/Fosdick2018/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
