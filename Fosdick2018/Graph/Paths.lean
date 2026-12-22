@@ -75,15 +75,15 @@ theorem notMem_sub_of_mem {e : Sym2 α} (h : e ∈ G - H) : e ∉ H - G := by
   rw [← Multiset.count_pos, Multiset.count_sub] at h ⊢
   omega
 
-/-- When the graphs `G` and `H` with the same number of edges are not equal, `H` has an edge that `G`
-does not. -/
+/-- When the graphs `G` and `H` with the same number of edges are not equal, `H` has an edge that
+`G` does not. -/
 theorem exists_mem_sub (hc : G.card = H.card) (h : G ≠ H) : ∃ e, e ∈ H - G := by
   refine Multiset.exists_mem_of_ne_zero fun h0 => h ?_
   rw [tsub_eq_zero_iff_le] at h0
   exact (Multiset.eq_of_le_of_card_le h0 hc.le).symm
 
-/-- For an edge `(u,v)` of `H` that `G` does not have, `G` has two edges `(u,x)` and `(v,y)` that `H`
-does not have. -/
+/-- For an edge `(u,v)` of `H` that `G` does not have, `G` has two edges `(u,x)` and `(v,y)` that
+`H` does not have. -/
 theorem exists_pair_le_sub (hd : ∀ i, degree G i = degree H i) {u v : α} (h : s(u, v) ∈ H - G) :
     ∃ x y, {s(u, x), s(v, y)} ≤ G - H := by
   have hu := degree_sub_eq hd u
@@ -108,8 +108,8 @@ theorem exists_pair_le_sub (hd : ∀ i, degree G i = degree H i) {u v : α} (h :
     · exact huv h1.symm
     · subst h1; exact hn hx
 
-/-- A swap of edges that `H` does not have, which makes an edge that `H` has and `G` does not, brings
-`G` closer to `H`. -/
+/-- A swap of edges that `H` does not have, which makes an edge that `H` has and `G` does not,
+brings `G` closer to `H`. -/
 theorem card_inter_lt {u v x y : α} (h : s(u, v) ∈ H - G) (hP : {s(u, x), s(v, y)} ≤ G - H) :
     (G ∩ H).card < (swap G u x v y ∩ H).card := by
   refine lt_of_lt_of_le (Nat.lt_succ_self _) ?_

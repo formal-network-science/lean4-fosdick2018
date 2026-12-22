@@ -20,8 +20,8 @@ theorem card_iso (G : SimpleGraph V) :
       (Fintype.card V).factorial / Nat.card (G ≃g G) := by
   sorry
 
-/-- **Section 4** (`p_simple_degrees`). In the space of the simple graphs with the degree sequence of
-`G`, the number of those that correspond to the unlabeled graph `G` is `∏_d n_d! / |Aut(G)|`, for
+/-- **Section 4** (`p_simple_degrees`). In the space of the simple graphs with the degree sequence
+of `G`, the number of those that correspond to the unlabeled graph `G` is `∏_d n_d! / |Aut(G)|`, for
 `n_d` the number of vertices of degree `d`. -/
 theorem card_iso_degrees (G : SimpleGraph V) :
     (Nat.card {H : SimpleGraph V //

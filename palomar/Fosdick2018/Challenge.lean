@@ -138,8 +138,9 @@ abbrev SwapsWithin (S : Finset (LoopyMultigraph α)) :
   Relation.ReflTransGen fun G H => IsSwap G H ∧ H ∈ S
 
 /-- The graph of graphs `𝒢` of a space `T` of stub-labeled graphs, a directed graph with vertex set
-`T`, by the number of its edges `E → E'`: one for each graph `F` that a double edge swap makes of `E`. The edge goes to
-`F` when `F` is in `T`; when the swap would leave the space, it is a self-loop at `E`. -/
+`T`, by the number of its edges `E → E'`: one for each graph `F` that a double edge swap makes of
+`E`. The edge goes to `F` when `F` is in `T`; when the swap would leave the space, it is a self-loop
+at `E`. -/
 noncomputable def graphOfGraphs (T : Finset (LoopyMultigraph α)) : Matrix T T ℕ :=
   fun E E' => {F | IsSwap (E : LoopyMultigraph α) F ∧ (if F ∈ T then F else E) = E'}.ncard
 
@@ -274,8 +275,8 @@ end Algorithms
 
 /-! ### Other samplers (Sections 1.3 and 3) -/
 
-/-- The degree sequence `{n, 1, …, 1}` of a star with `n` leaves, whose largest degree grows with the
-graph. -/
+/-- The degree sequence `{n, 1, …, 1}` of a star with `n` leaves, whose largest degree grows with
+the graph. -/
 def starDegrees (n : ℕ) : Option (Fin n) → ℕ := fun i => i.elim n fun _ => 1
 
 /-- The stub-matching process on a set `A` of unpaired stubs, as the probability with which it
@@ -300,9 +301,9 @@ open Classical in
 noncomputable def connectedSpace (k : V → ℕ) : Finset (LoopyMultigraph V) :=
   {G ∈ vertexSpace .simple k | IsConnected G}
 
-/-- The triangle-loop swap `(u,u), (v,v), (w,w) ⇝ (u,v), (v,w), (w,u)` at three different vertices, or
-its reciprocal. `f` gives the vertex of an edge end: it is the identity for vertex-labeled graphs,
-and the projection from the stubs to the vertices for stub-labeled ones. -/
+/-- The triangle-loop swap `(u,u), (v,v), (w,w) ⇝ (u,v), (v,w), (w,u)` at three different vertices,
+or its reciprocal. `f` gives the vertex of an edge end: it is the identity for vertex-labeled
+graphs, and the projection from the stubs to the vertices for stub-labeled ones. -/
 def IsTriangleLoopSwap {α : Type*} (f : α → V) (G H : LoopyMultigraph α) : Prop :=
   ∃ (R : LoopyMultigraph α) (u u' v v' w w' : α), f u = f u' ∧ f v = f v' ∧ f w = f w' ∧
     f u ≠ f v ∧ f v ≠ f w ∧ f w ≠ f u ∧
@@ -414,9 +415,9 @@ theorem fig1_vertex_count :
   sorry
 
 open Classical in
-/-- **Section 1.2, Figure 1 (e)** (`fig1_stub_count`). Of the 15 stub-labeled graphs, 8 are simple and 8
-are connected. Each of the two simple graphs corresponds to `∏ k_i! = 4` stub-labeled graphs, and
-the four others to 2, 2, 2 and 1. -/
+/-- **Section 1.2, Figure 1 (e)** (`fig1_stub_count`). Of the 15 stub-labeled graphs, 8 are simple
+and 8 are connected. Each of the two simple graphs corresponds to `∏ k_i! = 4` stub-labeled graphs,
+and the four others to 2, 2, 2 and 1. -/
 theorem fig1_stub_count :
     #(stubSpace .loopyMultigraph ![2, 2, 1, 1]) = 15 ∧ #(stubSpace .simple ![2, 2, 1, 1]) = 8 ∧
       #{E ∈ stubSpace .loopyMultigraph ![2, 2, 1, 1] | IsConnected (unlabel E)} = 8 ∧
@@ -434,11 +435,12 @@ only if the total number of stubs is even. -/
 theorem stubSpace_nonempty_iff : (stubSpace .loopyMultigraph k).Nonempty ↔ Even (∑ i, k i) := by
   sorry
 
-/-- **Sections 1.3 and 3.1** (`stub_matching`). Stub matching requires only that the number of stubs be
-even, and samples uniformly from the space of stub-labeled loopy multigraphs. -/
+/-- **Sections 1.3 and 3.1** (`stub_matching`). Stub matching requires only that the number of stubs
+be even, and samples uniformly from the space of stub-labeled loopy multigraphs. -/
 theorem stubMatching_uniform (h : Even (∑ i, k i)) (E : LoopyMultigraph (Stub k)) :
     matchProb (∑ i, k i) univ E =
-      if E ∈ stubSpace .loopyMultigraph k then 1 / (#(stubSpace .loopyMultigraph k) : ℝ) else 0 := by
+      if E ∈ stubSpace .loopyMultigraph k then 1 / (#(stubSpace .loopyMultigraph k) : ℝ)
+      else 0 := by
   sorry
 
 /-- **Section 1.3** (`nonsimple_small`). Along a sequence of degree sequences, the proportion of the
@@ -471,8 +473,8 @@ theorem graphOfGraphs_loopyMultigraph (E E' : stubSpace .loopyMultigraph k) :
 
 open Classical in
 /-- **Definition 2.7** (`stub_graph_of_graphs`). Between two distinct graphs of the space there is
-one directed edge when a double edge swap transforms the first into the second, and none otherwise.
--/
+one directed edge when a double edge swap transforms the first into the second, and none
+otherwise. -/
 theorem graphOfGraphs_apply_of_ne {α : Type*} [DecidableEq α] {T : Finset (LoopyMultigraph α)}
     {E E' : T} (h : E ≠ E') :
     graphOfGraphs T E E' = if IsSwap (E : LoopyMultigraph α) E' then 1 else 0 := by
@@ -490,7 +492,8 @@ theorem graphOfGraphs_apply_self {T : Finset (LoopyMultigraph (Stub k))}
 that is irreducible and aperiodic has the uniform distribution as its unique stationary
 distribution, and its samples obey the uniform distribution asymptotically. -/
 theorem isUniformSampler_of_doublyStochastic {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-    {P : Matrix S S ℝ} (hP : P ∈ doublyStochastic ℝ S) (hirr : P.IsIrreducible) (haper : Aperiodic P) :
+    {P : Matrix S S ℝ} (hP : P ∈ doublyStochastic ℝ S) (hirr : P.IsIrreducible)
+    (haper : Aperiodic P) :
     IsUniformSampler P := by
   sorry
 
@@ -501,8 +504,8 @@ graph. -/
 theorem lemma2_3 (k : V → ℕ) : IsRegularDigraph (graphOfGraphs (stubSpace .loopyMultigraph k)) := by
   sorry
 
-/-- **Lemma 2.4** (`stub_multi_connected`). The graph of stub-labeled loopy multigraphs is a strongly
-connected graph. -/
+/-- **Lemma 2.4** (`stub_multi_connected`). The graph of stub-labeled loopy multigraphs is a
+strongly connected graph. -/
 theorem lemma2_4 (k : V → ℕ) :
     StronglyConnected (graphOfGraphs (stubSpace .loopyMultigraph k)) := by
   sorry
@@ -524,8 +527,8 @@ theorem algorithm1_eq_randomWalk {T : Finset (LoopyMultigraph (Stub k))}
 
 /-- **Theorem 2.6** (`stub_MCMC`). A random walk on the graph of stub-labeled loopy multigraphs is
 ergodic and has a uniform stationary distribution, when the graphs have at least two edges.
-Algorithm 1, which resamples a graph with fewer edges, has this property for every degree
-sequence. -/
+`algorithm1`, which resamples a graph with fewer than two edges (a case that Algorithm 1 leaves
+open), has this property for every degree sequence. -/
 theorem theorem2_6 (h : (stubSpace .loopyMultigraph k).Nonempty) :
     (2 ≤ numEdges k →
         IsUniformSampler (randomWalk (graphOfGraphs (stubSpace .loopyMultigraph k)))) ∧
@@ -568,9 +571,9 @@ theorem theorem2_12 {κ : Kind} (hκ : κ = .multigraph ∨ κ = .simple)
       IsUniformSampler (algorithm1 (stubSpace κ k)) := by
   sorry
 
-/-- **Section 2.3** (`stub_regular_any`). The graph of graphs of any subspace `T` of the stub-labeled
-loopy multigraphs with degree sequence `k` is regular: each graph has `M (M - 1)` outgoing and
-`M (M - 1)` incoming edges. -/
+/-- **Section 2.3** (`stub_regular_any`). The graph of graphs of any subspace `T` of the
+stub-labeled loopy multigraphs with degree sequence `k` is regular: each graph has `M (M - 1)`
+outgoing and `M (M - 1)` incoming edges. -/
 theorem regular_of_subset {T : Finset (LoopyMultigraph (Stub k))}
     (hT : T ⊆ stubSpace .loopyMultigraph k) (E : T) :
     ∑ E', graphOfGraphs T E E' = numEdges k * (numEdges k - 1) ∧
@@ -596,8 +599,8 @@ theorem isUniformSampler_algorithm1 {T : Finset (LoopyMultigraph (Stub k))}
 
 /-! ### Section 2.4. Vertex-labeled graphs -/
 
-/-- **Lemma 2.14** (`vertex_conn`). The graphs of vertex-labeled loopy multigraphs, of vertex-labeled
-multigraphs and of vertex-labeled simple graphs are strongly connected. -/
+/-- **Lemma 2.14** (`vertex_conn`). The graphs of vertex-labeled loopy multigraphs, of
+vertex-labeled multigraphs and of vertex-labeled simple graphs are strongly connected. -/
 theorem lemma2_14 (k : V → ℕ) :
     StronglyConnected (vertexGraphOfGraphs k (vertexSpace .loopyMultigraph k)) ∧
       StronglyConnected (vertexGraphOfGraphs k (vertexSpace .multigraph k)) ∧
@@ -667,8 +670,8 @@ theorem algorithm2_mem_doublyStochastic (S : Finset (LoopyMultigraph V)) :
     algorithm2 S ∈ doublyStochastic ℝ S := by
   sorry
 
-/-- **Section 2.4** (`vertex_MCMC_any`). For any nonempty space `S` of graphs with degree sequence `k`
-whose graph of vertex-labeled graphs is strongly connected, Algorithm 2 samples uniformly from
+/-- **Section 2.4** (`vertex_MCMC_any`). For any nonempty space `S` of graphs with degree sequence
+`k` whose graph of vertex-labeled graphs is strongly connected, Algorithm 2 samples uniformly from
 `S`. -/
 theorem isUniformSampler_algorithm2 {S : Finset (LoopyMultigraph V)}
     (hS : S ⊆ vertexSpace .loopyMultigraph k) (hne : S.Nonempty)
@@ -676,8 +679,8 @@ theorem isUniformSampler_algorithm2 {S : Finset (LoopyMultigraph V)}
     IsUniformSampler (algorithm2 S) := by
   sorry
 
-/-- **Supplementary materials** (`alg_vertex_complex_apply`). The probability of a transition `G → G'`,
-`G ≠ G'`, is that of the less frequent of the swap and its reverse. -/
+/-- **Supplementary materials** (`alg_vertex_complex_apply`). The probability of a transition `G →
+G'`, `G ≠ G'`, is that of the less frequent of the swap and its reverse. -/
 theorem algorithm3_apply {S : Finset (LoopyMultigraph V)} {G G' : S} (hne : G ≠ G') {u v x y : V}
     (h : {s(u, v), s(x, y)} ≤ (G : LoopyMultigraph V))
     (h' : (G' : LoopyMultigraph V) = swap G u v x y) :
@@ -692,9 +695,9 @@ theorem isUniformSampler_algorithm3_vertexSpace {κ : Kind}
     (h : (vertexSpace κ k).Nonempty) : IsUniformSampler (algorithm3 (vertexSpace κ k)) := by
   sorry
 
-/-- **Supplementary materials** (`alg_vertex_complex_any`). For any nonempty space `S` of graphs with
-degree sequence `k` whose graph of vertex-labeled graphs is strongly connected, the algorithm of the
-supplementary materials samples uniformly from `S`. -/
+/-- **Supplementary materials** (`alg_vertex_complex_any`). For any nonempty space `S` of graphs
+with degree sequence `k` whose graph of vertex-labeled graphs is strongly connected, the algorithm
+of the supplementary materials samples uniformly from `S`. -/
 theorem isUniformSampler_algorithm3 {S : Finset (LoopyMultigraph V)}
     (hS : S ⊆ vertexSpace .loopyMultigraph k) (hne : S.Nonempty)
     (hconn : StronglyConnected (vertexGraphOfGraphs k S)) :
@@ -730,16 +733,16 @@ theorem swapsWithin_singleLoops (k : V → ℕ) :
     ∀ G ∈ S, ∀ H ∈ S, SwapsWithin S G H := by
   sorry
 
-/-- **Section 2.5** (`diameter_le`). The diameter of a graph of vertex-labeled graphs is at most that
-of the corresponding graph of stub-labeled graphs. -/
+/-- **Section 2.5** (`diameter_le`). The diameter of a graph of vertex-labeled graphs is at most
+that of the corresponding graph of stub-labeled graphs. -/
 theorem ediam_swapGraph_le {S : Finset (LoopyMultigraph V)}
     (hS : S ⊆ vertexSpace .loopyMultigraph k) :
     (swapGraph S).ediam ≤ (swapGraph (stubLabeled k S)).ediam := by
   sorry
 
-/-- **Section 2.5** (`diameter_eq`). The two diameters can be equal: they are both `1` for the degree
-sequence `{2,1,1}`, which has two vertex-labeled and three stub-labeled graphs. The paper says that
-the first is always smaller. -/
+/-- **Section 2.5** (`diameter_eq`). The two diameters can be equal: they are both `1` for the
+degree sequence `{2,1,1}`, which has two vertex-labeled and three stub-labeled graphs. The paper
+says that the first is always smaller. -/
 theorem ediam_swapGraph_eq :
     (swapGraph (vertexSpace .loopyMultigraph ![2, 1, 1])).ediam = 1 ∧
       (swapGraph (stubSpace .loopyMultigraph ![2, 1, 1])).ediam = 1 := by
@@ -748,8 +751,8 @@ theorem ediam_swapGraph_eq :
 /-! ### Section 3. Other samplers -/
 
 /-- **Section 3.1** (`rejection_exponential`). Rejection sampling for simple graphs can take
-exponential time: for the degree sequence `{n, 1, …, 1}` a sample is accepted with probability at most
-`(2/3)^(n-1)`, so that the expected number of samples is at least `(3/2)^(n-1)`. -/
+exponential time: for the degree sequence `{n, 1, …, 1}` a sample is accepted with probability at
+most `(2/3)^(n-1)`, so that the expected number of samples is at least `(3/2)^(n-1)`. -/
 theorem rejection_exponential (n : ℕ) :
     0 < #(stubSpace .simple (starDegrees n)) ∧
       (3 / 2 : ℝ) ^ (n - 1) ≤
@@ -764,10 +767,10 @@ theorem not_stronglyConnected_two_two_two :
       ¬ StronglyConnected (graphOfGraphs (stubSpace .loopy ![2, 2, 2])) := by
   sorry
 
-/-- **Section 3.2** (`loopy_connected`). The space of loopy graphs is connected for any degree sequence
-that can wire a simple graph and whose positive degrees are neither all `2`, the degree sequence of
-a cycle, nor all `n - 1`, the degree sequence of a clique, for `n` the number of positive degrees
-(Nishimura 2018). The paper does not set aside the vertices of degree zero
+/-- **Section 3.2** (`loopy_connected`). The space of loopy graphs is connected for any degree
+sequence that can wire a simple graph and whose positive degrees are neither all `2`, the degree
+sequence of a cycle, nor all `n - 1`, the degree sequence of a clique, for `n` the number of
+positive degrees (Nishimura 2018). The paper does not set aside the vertices of degree zero
 (`loopy_disconnected_zero`), and calls the first exception the degree sequence of a path. -/
 theorem loopy_connected (hgraph : (vertexSpace .simple k).Nonempty)
     (htwo : ¬ ∀ i, 0 < k i → k i = 2) (hclique : ¬ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) :
@@ -784,15 +787,16 @@ theorem loopy_disconnected_iff (hgraph : (vertexSpace .simple k).Nonempty) :
         ((∀ i, 0 < k i → k i = 2) ∨ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) := by
   sorry
 
-/-- **Section 3.2** (`loopy_disconnected_zero`). The degree sequence `{2,2,2,0}` can wire a simple graph
-and is not constant, and its space of loopy graphs is not connected. -/
+/-- **Section 3.2** (`loopy_disconnected_zero`). The degree sequence `{2,2,2,0}` can wire a simple
+graph and is not constant, and its space of loopy graphs is not connected. -/
 theorem loopy_disconnected_zero :
     (vertexSpace .simple ![2, 2, 2, 0]).Nonempty ∧
-      ¬ StronglyConnected (vertexGraphOfGraphs ![2, 2, 2, 0] (vertexSpace .loopy ![2, 2, 2, 0])) := by
+      ¬ StronglyConnected
+        (vertexGraphOfGraphs ![2, 2, 2, 0] (vertexSpace .loopy ![2, 2, 2, 0])) := by
   sorry
 
-/-- **Section 5.1, footnote** (`loopy_algorithms`). When the space of loopy graphs is connected under
-double edge swaps, the algorithms of Section 2 sample uniformly from it. -/
+/-- **Section 5.1, footnote** (`loopy_algorithms`). When the space of loopy graphs is connected
+under double edge swaps, the algorithms of Section 2 sample uniformly from it. -/
 theorem isUniformSampler_loopy (hgraph : (vertexSpace .simple k).Nonempty)
     (htwo : ¬ ∀ i, 0 < k i → k i = 2) (hclique : ¬ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) :
     IsUniformSampler (algorithm1 (stubSpace .loopy k)) ∧
@@ -816,16 +820,16 @@ theorem isUniformSampler_triangleLoop_stub {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1
       ε • triangleLoopChain Sigma.fst 8 (stubSpace .loopy k)) := by
   sorry
 
-/-- **Section 3.2** (`connected_connected`). Double edge swaps can rewire any connected simple graph to
-any other with the same degree sequence, through connected graphs (Taylor 1981). -/
+/-- **Section 3.2** (`connected_connected`). Double edge swaps can rewire any connected simple graph
+to any other with the same degree sequence, through connected graphs (Taylor 1981). -/
 theorem connectedSpace_connected (k : V → ℕ) :
     StronglyConnected (graphOfGraphs (stubLabeled k (connectedSpace k))) ∧
       StronglyConnected (vertexGraphOfGraphs k (connectedSpace k)) := by
   sorry
 
-/-- **Section 3.2** (`connected_sampler`). When the swaps that would leave the space of connected graphs
-are rejected, the algorithms of Section 2 sample uniformly from the connected simple graphs with a
-prescribed degree sequence. -/
+/-- **Section 3.2** (`connected_sampler`). When the swaps that would leave the space of connected
+graphs are rejected, the algorithms of Section 2 sample uniformly from the connected simple graphs
+with a prescribed degree sequence. -/
 theorem isUniformSampler_connected (h : (connectedSpace k).Nonempty) :
     IsUniformSampler (algorithm1 (stubLabeled k (connectedSpace k))) ∧
       IsUniformSampler (algorithm2 (connectedSpace k)) ∧
@@ -834,8 +838,8 @@ theorem isUniformSampler_connected (h : (connectedSpace k).Nonempty) :
 
 /-! ### Section 4. Graph enumeration -/
 
-/-- **Equation (1)** (`q_simple`). A vertex-labeled simple graph corresponds to `∏ k_i!` stub-labeled
-graphs. -/
+/-- **Equation (1)** (`q_simple`). A vertex-labeled simple graph corresponds to `∏ k_i!`
+stub-labeled graphs. -/
 theorem equation1 {G : LoopyMultigraph V} (hG : G ∈ vertexSpace .simple k) :
     numLabelings k G = ∏ i, (k i).factorial := by
   sorry
@@ -867,9 +871,9 @@ theorem numLabelings_le {G : LoopyMultigraph V} (hG : G ∈ vertexSpace .loopyMu
       (numLabelings k G = ∏ i, (k i).factorial ↔ G ∈ vertexSpace .simple k) := by
   sorry
 
-/-- **Sections 1.2 and 4** (`simple_equivalent`). For simple graphs the uniform distributions over the
-stub-labeled and over the vertex-labeled space give the same distribution to every function `f` of
-the vertex-labeled graph, such as a function of the adjacency matrix. -/
+/-- **Sections 1.2 and 4** (`simple_equivalent`). For simple graphs the uniform distributions over
+the stub-labeled and over the vertex-labeled space give the same distribution to every function `f`
+of the vertex-labeled graph, such as a function of the adjacency matrix. -/
 theorem mean_stubSpace_simple (f : LoopyMultigraph V → ℝ) :
     (∑ E ∈ stubSpace .simple k, f (unlabel E)) / #(stubSpace .simple k) =
       (∑ G ∈ vertexSpace .simple k, f G) / #(vertexSpace .simple k) := by
@@ -901,9 +905,9 @@ theorem loops_less_common :
         #(stubSpace .loopyMultigraph ![3, 3]) = 3 / 5 := by
   sorry
 
-/-- **Section 4** (`conversion_enormous`). The conversion factors can be enormous: whatever the bound
-`B`, for some `m` the space with the degree sequence `{m,m}` has two graphs such that one of them
-corresponds to at least `B` times as many stub-labeled graphs as the other. -/
+/-- **Section 4** (`conversion_enormous`). The conversion factors can be enormous: whatever the
+bound `B`, for some `m` the space with the degree sequence `{m,m}` has two graphs such that one of
+them corresponds to at least `B` times as many stub-labeled graphs as the other. -/
 theorem conversion_unbounded (B : ℕ) :
     ∃ m : ℕ, ∃ G ∈ vertexSpace .loopyMultigraph ![m, m], ∃ H ∈ vertexSpace .loopyMultigraph ![m, m],
       B * numLabelings ![m, m] G ≤ numLabelings ![m, m] H := by
@@ -924,18 +928,18 @@ theorem abs_assortativity_le {G : LoopyMultigraph V} (hG : G ∈ vertexSpace .lo
     (x : V → ℝ) : |assortativity k x G| ≤ 1 := by
   sorry
 
-/-- **Section 5.2** (`r_zero`). Zero is not the expected value of the assortativity for edges placed at
-random: it is `-1 / (2M - 1)` over the stub-labeled loopy multigraphs, for every trait that is not
-constant on the stubs. -/
+/-- **Section 5.2** (`r_zero`). Zero is not the expected value of the assortativity for edges placed
+at random: it is `-1 / (2M - 1)` over the stub-labeled loopy multigraphs, for every trait that is
+not constant on the stubs. -/
 theorem mean_assortativity (heven : Even (∑ i, k i)) (hM : 0 < numEdges k) {x : V → ℝ}
     (hx : stubVariance k x ≠ 0) :
     (∑ E ∈ stubSpace .loopyMultigraph k, assortativity k x (unlabel E)) /
         #(stubSpace .loopyMultigraph k) = -1 / (2 * numEdges k - 1) := by
   sorry
 
-/-- **Section 5.1** (`r_sign`). The choice of the graph space can change the sign of the expected degree
-assortativity: with the degree sequence `{4,2}` it is `-1/5` over the stub-labeled loopy multigraphs
-and `1/4` over the vertex-labeled ones. -/
+/-- **Section 5.1** (`r_sign`). The choice of the graph space can change the sign of the expected
+degree assortativity: with the degree sequence `{4,2}` it is `-1/5` over the stub-labeled loopy
+multigraphs and `1/4` over the vertex-labeled ones. -/
 theorem mean_assortativity_sign :
     (∑ E ∈ stubSpace .loopyMultigraph ![4, 2],
         assortativity ![4, 2] (fun i => (![4, 2] i : ℝ)) (unlabel E)) /
@@ -945,17 +949,18 @@ theorem mean_assortativity_sign :
         #(vertexSpace .loopyMultigraph ![4, 2]) = 1 / 4 := by
   sorry
 
-/-- **Section 5.3** (`expected_edges`). Over the stub-labeled loopy multigraphs the expected number of
-edges between two vertices `i ≠ j` is `k_i k_j / (2M - 1)`, and the expected entry `A_ii` is
-`k_i (k_i - 1) / (2M - 1)`. The paper gives `k_i k_j / 2M`. -/
+/-- **Section 5.3** (`expected_edges`). Over the stub-labeled loopy multigraphs the expected number
+of edges between two vertices `i ≠ j` is `k_i k_j / (2M - 1)`, and the expected entry `A_ii` is `k_i
+(k_i - 1) / (2M - 1)`. The paper gives `k_i k_j / 2M`. -/
 theorem stubExpectation_adjacency (heven : Even (∑ i, k i)) (hM : 0 < numEdges k) (i j : V) :
     stubExpectation k (fun G => adjacency G i j) =
       (if i = j then (k i * (k i - 1) : ℝ) else k i * k j) / (2 * numEdges k - 1) := by
   sorry
 
-/-- **Section 5.3** (`simple_expectation`). For bounded degree sequences the expected number of edges
-between two vertices in the space of simple graphs is asymptotically `k_i k_j / 2M`: the difference is
-at most a constant, which depends only on the largest degree, divided by `M²` (Newman 2010). -/
+/-- **Section 5.3** (`simple_expectation`). For bounded degree sequences the expected number of
+edges between two vertices in the space of simple graphs is asymptotically `k_i k_j / 2M`: the
+difference is at most a constant, which depends only on the largest degree, divided by `M²` (Newman
+2010). -/
 theorem mean_weight_simple (Δ : ℕ) :
     ∃ C : ℝ, ∀ (n : ℕ) (k : Fin n → ℕ), (∀ i, k i ≤ Δ) → (vertexSpace .simple k).Nonempty →
       ∀ i j, i ≠ j →

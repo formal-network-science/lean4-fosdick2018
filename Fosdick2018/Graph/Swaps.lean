@@ -7,8 +7,8 @@ public import Fosdick2018.Graph.Basic
 `swapQuads G` lists the choices of a double edge swap of `G`: two distinct edges in order, each
 written in one of its two ways. The swap depends only on the pair of edges and on which of its two
 rewirings is made, so each swap appears four times. A swap that changes the graph `G` into `G'`
-removes the edges `G - G'` and adds the edges `G' - G`; it is chosen `4 * swapsTo G u v x y` times.
--/
+removes the edges `G - G'` and adds the edges `G' - G`; it is chosen `4 * swapsTo G u v x y`
+times. -/
 
 @[expose] public section
 
@@ -82,7 +82,8 @@ theorem mean_eq_sum_swapQuads {G : LoopyMultigraph α} (h : 2 ≤ G.card)
         ((orientations e₁ ×ˢ orientations e₂).map fun r => f r.1 r.2).sum).sum *
         (1 / (4 * (G.card - 1))) := by
     intro e₁ he
-    rw [mean, Multiset.card_erase_of_mem he, Nat.pred_eq_sub_one, hc, div_eq_mul_one_div, ← Multiset.sum_map_mul_right,
+    rw [mean, Multiset.card_erase_of_mem he, Nat.pred_eq_sub_one, hc, div_eq_mul_one_div,
+      ← Multiset.sum_map_mul_right,
       ← Multiset.sum_map_mul_right]
     congr 1
     refine Multiset.map_congr rfl fun e₂ _ => ?_

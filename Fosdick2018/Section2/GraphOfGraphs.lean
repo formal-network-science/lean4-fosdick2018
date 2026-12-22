@@ -21,8 +21,8 @@ variable {V : Type*} [DecidableEq V] [Fintype V] {k : V → ℕ}
 
 open Classical in
 /-- **Definition 2.7** (`stub_graph_of_graphs`). Between two distinct graphs of the space there is
-one directed edge when a double edge swap transforms the first into the second, and none otherwise.
--/
+one directed edge when a double edge swap transforms the first into the second, and none
+otherwise. -/
 theorem graphOfGraphs_apply_of_ne {α : Type*} [DecidableEq α] {T : Finset (LoopyMultigraph α)}
     {E E' : T} (h : E ≠ E') :
     graphOfGraphs T E E' = if IsSwap (E : LoopyMultigraph α) E' then 1 else 0 := by
@@ -62,7 +62,8 @@ theorem sum_graphOfGraphs {α : Type*} [DecidableEq α] (T : Finset (LoopyMultig
   have htgt : ∀ F, (tgt F : LoopyMultigraph α) = if F ∈ T then F else E := fun F => by
     simp only [tgt]; split_ifs <;> rfl
   rw [Set.ncard_eq_toFinset_card _ hfin,
-    Finset.card_eq_sum_card_fiberwise (f := tgt) (t := univ) fun _ _ => Finset.mem_coe.2 (mem_univ _)]
+    Finset.card_eq_sum_card_fiberwise (f := tgt) (t := univ) fun _ _ =>
+      Finset.mem_coe.2 (mem_univ _)]
   refine Finset.sum_congr rfl fun E' _ => ?_
   rw [graphOfGraphs, ← Set.ncard_coe_finset]
   congr 1
@@ -113,8 +114,8 @@ section Conditions
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **Condition (i)** (`condition_regular`). The random walk on a regular weighted directed graph has
-a doubly stochastic transition matrix. -/
+/-- **Condition (i)** (`condition_regular`). The random walk on a regular weighted directed graph
+has a doubly stochastic transition matrix. -/
 theorem randomWalk_mem_doublyStochastic {W : Matrix S S ℕ} {d : ℕ} (hd : 0 < d)
     (h : ∀ s, ∑ t, W s t = d ∧ ∑ t, W t s = d) :
     randomWalk W ∈ doublyStochastic ℝ S := by
@@ -180,7 +181,8 @@ theorem vecMul_uniform_of_mem_doublyStochastic {P : Matrix S S ℝ} (hP : P ∈ 
 that is irreducible and aperiodic has the uniform distribution as its unique stationary
 distribution, and its samples obey the uniform distribution asymptotically. -/
 theorem isUniformSampler_of_doublyStochastic {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-    {P : Matrix S S ℝ} (hP : P ∈ doublyStochastic ℝ S) (hirr : P.IsIrreducible) (haper : Aperiodic P) :
+    {P : Matrix S S ℝ} (hP : P ∈ doublyStochastic ℝ S) (hirr : P.IsIrreducible)
+    (haper : Aperiodic P) :
     IsUniformSampler P := by
   have hP' := mem_doublyStochastic_iff_sum.1 hP
   have hrow : P ∈ Matrix.rowStochastic ℝ S :=

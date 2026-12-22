@@ -20,9 +20,9 @@ def StubPerm.relabel (σ : StubPerm k) (E : LoopyMultigraph (Stub k)) :
     LoopyMultigraph (Stub k) :=
   E.map (Sym2.map (Equiv.sigmaCongrRight σ))
 
-/-- **Section 4** (`stub_arrangements`). The set of `k_i` stubs of vertex `i` can be arranged in `k_i!`
-ways, and two stub-labeled graphs correspond to the same vertex-labeled graph if and only if they
-differ by an arrangement of the stubs. -/
+/-- **Section 4** (`stub_arrangements`). The set of `k_i` stubs of vertex `i` can be arranged in
+`k_i!` ways, and two stub-labeled graphs correspond to the same vertex-labeled graph if and only if
+they differ by an arrangement of the stubs. -/
 theorem unlabel_eq_iff_exists_relabel {E F : LoopyMultigraph (Stub k)} (hE : ∀ s, degree E s = 1)
     (hF : ∀ s, degree F s = 1) :
     unlabel E = unlabel F ↔ ∃ σ : StubPerm k, σ.relabel E = F := by
@@ -44,8 +44,8 @@ theorem equation4 {G : LoopyMultigraph V} (hG : G ∈ vertexSpace .loopyMultigra
       (1 / ∏ e : Sym2 V with ¬ e.IsDiag, ((G.count e).factorial : ℝ)) := by
   sorry
 
-/-- **Equation (1)** (`q_simple`). A vertex-labeled simple graph corresponds to `∏ k_i!` stub-labeled
-graphs. -/
+/-- **Equation (1)** (`q_simple`). A vertex-labeled simple graph corresponds to `∏ k_i!`
+stub-labeled graphs. -/
 theorem equation1 {G : LoopyMultigraph V} (hG : G ∈ vertexSpace .simple k) :
     numLabelings k G = ∏ i, (k i).factorial := by
   sorry
@@ -74,16 +74,16 @@ theorem sum_stubLabeled {S : Finset (LoopyMultigraph V)} (f : LoopyMultigraph V 
     ∑ E ∈ stubLabeled k S, f (unlabel E) = ∑ G ∈ S, numLabelings k G * f G := by
   sorry
 
-/-- **Sections 1.2 and 4** (`simple_equivalent`). For simple graphs the uniform distributions over the
-stub-labeled and over the vertex-labeled space give the same distribution to every function `f` of
-the vertex-labeled graph, such as a function of the adjacency matrix. -/
+/-- **Sections 1.2 and 4** (`simple_equivalent`). For simple graphs the uniform distributions over
+the stub-labeled and over the vertex-labeled space give the same distribution to every function `f`
+of the vertex-labeled graph, such as a function of the adjacency matrix. -/
 theorem mean_stubSpace_simple (f : LoopyMultigraph V → ℝ) :
     (∑ E ∈ stubSpace .simple k, f (unlabel E)) / #(stubSpace .simple k) =
       (∑ G ∈ vertexSpace .simple k, f G) / #(vertexSpace .simple k) := by
   sorry
 
-/-- **Section 4** (`simple_assign_labels`). Randomly assigning stub labels to a uniform vertex-labeled
-simple graph gives a uniform stub-labeled simple graph. -/
+/-- **Section 4** (`simple_assign_labels`). Randomly assigning stub labels to a uniform
+vertex-labeled simple graph gives a uniform stub-labeled simple graph. -/
 theorem simple_assign_labels {E : LoopyMultigraph (Stub k)} (hE : E ∈ stubSpace .simple k) :
     1 / (#(vertexSpace .simple k) : ℝ) * (1 / numLabelings k (unlabel E)) =
       1 / #(stubSpace .simple k) := by
@@ -146,9 +146,9 @@ theorem numLabelings_constant_not_simple :
         ¬ Kind.simple.Allows G ∧ numLabelings ![4, 2, 2, 2] G = 96 := by
   sorry
 
-/-- **Section 4** (`conversion_enormous`). The conversion factors can be enormous: whatever the bound
-`B`, for some `m` the space with the degree sequence `{m,m}` has two graphs such that one of them
-corresponds to at least `B` times as many stub-labeled graphs as the other. -/
+/-- **Section 4** (`conversion_enormous`). The conversion factors can be enormous: whatever the
+bound `B`, for some `m` the space with the degree sequence `{m,m}` has two graphs such that one of
+them corresponds to at least `B` times as many stub-labeled graphs as the other. -/
 theorem conversion_unbounded (B : ℕ) :
     ∃ m : ℕ, ∃ G ∈ vertexSpace .loopyMultigraph ![m, m], ∃ H ∈ vertexSpace .loopyMultigraph ![m, m],
       B * numLabelings ![m, m] G ≤ numLabelings ![m, m] H := by

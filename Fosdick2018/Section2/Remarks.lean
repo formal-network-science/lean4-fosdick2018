@@ -24,8 +24,8 @@ theorem swap_creates_loop {G : LoopyMultigraph α} {u x y : α} :
     0 < weight (swap G u x u y) u u := by
   sorry
 
-/-- **Section 2.1** (`swap_creates_multiedge`). A swap that produces an edge that is there already, and
-that it does not remove, creates a multiedge. -/
+/-- **Section 2.1** (`swap_creates_multiedge`). A swap that produces an edge that is there already,
+and that it does not remove, creates a multiedge. -/
 theorem swap_creates_multiedge {G : LoopyMultigraph α} {u v x y : α}
     (h : s(u, x) ∈ G - {s(u, v), s(x, y)}) : 2 ≤ weight (swap G u v x y) u x := by
   sorry
@@ -75,7 +75,8 @@ theorem fig4_stationary (π : vertexSpace .loopyMultigraph ![2, 1, 1] → ℝ) (
 /-- **Figure 4** (`vertex_example_not_regular`). The graph of vertex-labeled loopy multigraphs with
 the degree sequence `{2,1,1}` is not regular. -/
 theorem fig4_not_regular :
-    ¬ IsRegularDigraph (vertexGraphOfGraphs ![2, 1, 1] (vertexSpace .loopyMultigraph ![2, 1, 1])) := by
+    ¬ IsRegularDigraph
+      (vertexGraphOfGraphs ![2, 1, 1] (vertexSpace .loopyMultigraph ![2, 1, 1])) := by
   sorry
 
 /-- **Figure 4 (b)** (`vertex_example_b`). Algorithm 2 rejects the swap from `G₁` to `G₂` with
@@ -115,9 +116,9 @@ theorem loop_swaps_not_constant :
       {F' | IsSwap F F' ∧ ∃ i, 0 < weight (unlabel F') i i}.ncard = 1 := by
   sorry
 
-/-- **Section 2.3, footnote** (`ignore_loops_simple`). For simple graphs, regularity is preserved when
-the swaps that create self-loops are ignored: the number of the other swaps does not depend on the
-graph. -/
+/-- **Section 2.3, footnote** (`ignore_loops_simple`). For simple graphs, regularity is preserved
+when the swaps that create self-loops are ignored: the number of the other swaps does not depend on
+the graph. -/
 theorem ncard_swaps_without_loops_simple {E : LoopyMultigraph (Stub k)}
     (hE : E ∈ stubSpace .simple k) :
     {F | IsSwap E F ∧ ∀ i, weight (unlabel F) i i = 0}.ncard + ∑ i, (k i).choose 2 =
@@ -125,9 +126,9 @@ theorem ncard_swaps_without_loops_simple {E : LoopyMultigraph (Stub k)}
   sorry
 
 open Classical in
-/-- **Section 2.3, footnote** (`ignore_loops`). For multigraphs, regularity is not preserved when the
-swaps that create self-loops are ignored, with the degree sequence `{2,2,1,1}`. The paper says that
-it is, in all spaces of graphs without self-loops. -/
+/-- **Section 2.3, footnote** (`ignore_loops`). For multigraphs, regularity is not preserved when
+the swaps that create self-loops are ignored, with the degree sequence `{2,2,1,1}`. The paper says
+that it is, in all spaces of graphs without self-loops. -/
 theorem not_isRegularDigraph_ignoring_loops :
     ¬ IsRegularDigraph fun E E' : stubSpace .multigraph ![2, 2, 1, 1] =>
       if IsSwap (E : LoopyMultigraph (Stub ![2, 2, 1, 1])) E' then 1 else 0 := by
@@ -154,16 +155,16 @@ theorem not_swapsWithin_singleEdges :
 
 /-! ### Diameters -/
 
-/-- **Section 2.5** (`diameter_le`). The diameter of a graph of vertex-labeled graphs is at most that
-of the corresponding graph of stub-labeled graphs. -/
+/-- **Section 2.5** (`diameter_le`). The diameter of a graph of vertex-labeled graphs is at most
+that of the corresponding graph of stub-labeled graphs. -/
 theorem ediam_swapGraph_le {S : Finset (LoopyMultigraph V)}
     (hS : S ⊆ vertexSpace .loopyMultigraph k) :
     (swapGraph S).ediam ≤ (swapGraph (stubLabeled k S)).ediam := by
   sorry
 
-/-- **Section 2.5** (`diameter_eq`). The two diameters can be equal: they are both `1` for the degree
-sequence `{2,1,1}`, which has two vertex-labeled and three stub-labeled graphs. The paper says that
-the first is always smaller. -/
+/-- **Section 2.5** (`diameter_eq`). The two diameters can be equal: they are both `1` for the
+degree sequence `{2,1,1}`, which has two vertex-labeled and three stub-labeled graphs. The paper
+says that the first is always smaller. -/
 theorem ediam_swapGraph_eq :
     (swapGraph (vertexSpace .loopyMultigraph ![2, 1, 1])).ediam = 1 ∧
       (swapGraph (stubSpace .loopyMultigraph ![2, 1, 1])).ediam = 1 := by

@@ -21,8 +21,8 @@ theorem nonsimpleProportion_le (heven : Even (∑ i, k i)) (hM : 2 ≤ numEdges 
       (pairSum k : ℝ) ^ 2 / (4 * (2 * numEdges k - 1) * (2 * numEdges k - 3)) := by
   sorry
 
-/-- Each stub-labeled simple graph has `∑ C(k_i, 2)` swaps to graphs with a self-loop, and each graph
-with a self-loop has at most `2 (M - 1)` swaps to simple graphs (`nonsimple_lower_bound`). -/
+/-- Each stub-labeled simple graph has `∑ C(k_i, 2)` swaps to graphs with a self-loop, and each
+graph with a self-loop has at most `2 (M - 1)` swaps to simple graphs (`nonsimple_lower_bound`). -/
 theorem card_simple_mul_le (k : V → ℕ) :
     #(stubSpace .simple k) * ∑ i, (k i).choose 2 ≤
       2 * (numEdges k - 1) *

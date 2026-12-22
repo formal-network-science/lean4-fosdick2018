@@ -62,8 +62,8 @@ theorem lemma2_16 (k : V → ℕ) :
       algorithm2 (vertexSpace .simple k) ∈ doublyStochastic ℝ _ := by
   sorry
 
-/-- **Section 2.4** (`vertex_MCMC_any`). For any nonempty space `S` of graphs with degree sequence `k`
-whose graph of vertex-labeled graphs is strongly connected, Algorithm 2 samples uniformly from
+/-- **Section 2.4** (`vertex_MCMC_any`). For any nonempty space `S` of graphs with degree sequence
+`k` whose graph of vertex-labeled graphs is strongly connected, Algorithm 2 samples uniformly from
 `S`. -/
 theorem isUniformSampler_algorithm2 {S : Finset (LoopyMultigraph V)}
     (hS : S ⊆ vertexSpace .loopyMultigraph k) (hne : S.Nonempty)

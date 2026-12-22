@@ -22,9 +22,9 @@ theorem ncard_isSwap {E : LoopyMultigraph (Stub k)} (hE : ∀ s, degree E s = 1)
   rw [hc] at h
   linarith
 
-/-- **Section 2.3** (`stub_regular_any`). The graph of graphs of any subspace `T` of the stub-labeled
-loopy multigraphs with degree sequence `k` is regular: each graph has `M (M - 1)` outgoing and
-`M (M - 1)` incoming edges. -/
+/-- **Section 2.3** (`stub_regular_any`). The graph of graphs of any subspace `T` of the
+stub-labeled loopy multigraphs with degree sequence `k` is regular: each graph has `M (M - 1)`
+outgoing and `M (M - 1)` incoming edges. -/
 theorem regular_of_subset {T : Finset (LoopyMultigraph (Stub k))}
     (hT : T ⊆ stubSpace .loopyMultigraph k) (E : T) :
     ∑ E', graphOfGraphs T E E' = numEdges k * (numEdges k - 1) ∧
@@ -43,6 +43,7 @@ stub-labeled multigraphs are regular graphs. -/
 theorem lemma2_8 (k : V → ℕ) :
     IsRegularDigraph (graphOfGraphs (stubSpace .simple k)) ∧
       IsRegularDigraph (graphOfGraphs (stubSpace .multigraph k)) := by
-  exact ⟨⟨_, regular_of_subset (stubSpace_subset _ k)⟩, ⟨_, regular_of_subset (stubSpace_subset _ k)⟩⟩
+  exact ⟨⟨_, regular_of_subset (stubSpace_subset _ k)⟩,
+    ⟨_, regular_of_subset (stubSpace_subset _ k)⟩⟩
 
 end Fosdick2018

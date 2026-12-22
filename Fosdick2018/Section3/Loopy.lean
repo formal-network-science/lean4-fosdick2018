@@ -13,8 +13,8 @@ namespace Fosdick2018
 
 variable {V : Type*} [DecidableEq V] [Fintype V] {k : V → ℕ}
 
-/-- **Section 3.2** (`loopy_two_two_two`). The loopy graphs with the degree sequence `{2,2,2}` are the
-triangle and the graph of three self-loops. -/
+/-- **Section 3.2** (`loopy_two_two_two`). The loopy graphs with the degree sequence `{2,2,2}` are
+the triangle and the graph of three self-loops. -/
 theorem loopy_two_two_two :
     vertexSpace .loopy ![2, 2, 2] =
       {{s(0, 1), s(1, 2), s(2, 0)}, {s(0, 0), s(1, 1), s(2, 2)}} := by
@@ -28,10 +28,10 @@ theorem not_stronglyConnected_two_two_two :
       ¬ StronglyConnected (graphOfGraphs (stubSpace .loopy ![2, 2, 2])) := by
   sorry
 
-/-- **Section 3.2** (`loopy_connected`). The space of loopy graphs is connected for any degree sequence
-that can wire a simple graph and whose positive degrees are neither all `2`, the degree sequence of
-a cycle, nor all `n - 1`, the degree sequence of a clique, for `n` the number of positive degrees
-(Nishimura 2018). The paper does not set aside the vertices of degree zero
+/-- **Section 3.2** (`loopy_connected`). The space of loopy graphs is connected for any degree
+sequence that can wire a simple graph and whose positive degrees are neither all `2`, the degree
+sequence of a cycle, nor all `n - 1`, the degree sequence of a clique, for `n` the number of
+positive degrees (Nishimura 2018). The paper does not set aside the vertices of degree zero
 (`loopy_disconnected_zero`), and calls the first exception the degree sequence of a path. -/
 theorem loopy_connected (hgraph : (vertexSpace .simple k).Nonempty)
     (htwo : ¬ ∀ i, 0 < k i → k i = 2) (hclique : ¬ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) :
@@ -48,15 +48,16 @@ theorem loopy_disconnected_iff (hgraph : (vertexSpace .simple k).Nonempty) :
         ((∀ i, 0 < k i → k i = 2) ∨ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) := by
   sorry
 
-/-- **Section 3.2** (`loopy_disconnected_zero`). The degree sequence `{2,2,2,0}` can wire a simple graph
-and is not constant, and its space of loopy graphs is not connected. -/
+/-- **Section 3.2** (`loopy_disconnected_zero`). The degree sequence `{2,2,2,0}` can wire a simple
+graph and is not constant, and its space of loopy graphs is not connected. -/
 theorem loopy_disconnected_zero :
     (vertexSpace .simple ![2, 2, 2, 0]).Nonempty ∧
-      ¬ StronglyConnected (vertexGraphOfGraphs ![2, 2, 2, 0] (vertexSpace .loopy ![2, 2, 2, 0])) := by
+      ¬ StronglyConnected
+        (vertexGraphOfGraphs ![2, 2, 2, 0] (vertexSpace .loopy ![2, 2, 2, 0])) := by
   sorry
 
-/-- **Section 5.1, footnote** (`loopy_algorithms`). When the space of loopy graphs is connected under
-double edge swaps, the algorithms of Section 2 sample uniformly from it. -/
+/-- **Section 5.1, footnote** (`loopy_algorithms`). When the space of loopy graphs is connected
+under double edge swaps, the algorithms of Section 2 sample uniformly from it. -/
 theorem isUniformSampler_loopy (hgraph : (vertexSpace .simple k).Nonempty)
     (htwo : ¬ ∀ i, 0 < k i → k i = 2) (hclique : ¬ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) :
     IsUniformSampler (algorithm1 (stubSpace .loopy k)) ∧

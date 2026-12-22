@@ -38,11 +38,12 @@ theorem card_stubSpace_loopyMultigraph (h : Even (∑ i, k i)) :
     #(stubSpace .loopyMultigraph k) = (∑ i, k i - 1).doubleFactorial := by
   sorry
 
-/-- **Sections 1.3 and 3.1** (`stub_matching`). Stub matching requires only that the number of stubs be
-even, and samples uniformly from the space of stub-labeled loopy multigraphs. -/
+/-- **Sections 1.3 and 3.1** (`stub_matching`). Stub matching requires only that the number of stubs
+be even, and samples uniformly from the space of stub-labeled loopy multigraphs. -/
 theorem stubMatching_uniform (h : Even (∑ i, k i)) (E : LoopyMultigraph (Stub k)) :
     matchProb (∑ i, k i) univ E =
-      if E ∈ stubSpace .loopyMultigraph k then 1 / (#(stubSpace .loopyMultigraph k) : ℝ) else 0 := by
+      if E ∈ stubSpace .loopyMultigraph k then 1 / (#(stubSpace .loopyMultigraph k) : ℝ)
+      else 0 := by
   sorry
 
 /-- **Section 1.3** (`matching_degrees`). Stub matching creates a loopy multigraph with exactly the
@@ -70,8 +71,8 @@ theorem star_proportion (n : ℕ) :
   sorry
 
 /-- **Section 3.1** (`rejection_exponential`). Rejection sampling for simple graphs can take
-exponential time: for the degree sequence `{n, 1, …, 1}` a sample is accepted with probability at most
-`(2/3)^(n-1)`, so that the expected number of samples is at least `(3/2)^(n-1)`. -/
+exponential time: for the degree sequence `{n, 1, …, 1}` a sample is accepted with probability at
+most `(2/3)^(n-1)`, so that the expected number of samples is at least `(3/2)^(n-1)`. -/
 theorem rejection_exponential (n : ℕ) :
     0 < #(stubSpace .simple (starDegrees n)) ∧
       (3 / 2 : ℝ) ^ (n - 1) ≤

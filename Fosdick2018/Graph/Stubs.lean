@@ -16,8 +16,8 @@ namespace Fosdick2018
 
 /-! ### Every graph has a stub labeling -/
 
-/-- A graph whose degrees count the elements of `A` over each vertex comes from a perfect matching of
-`A`. -/
+/-- A graph whose degrees count the elements of `A` over each vertex comes from a perfect matching
+of `A`. -/
 theorem exists_matching_map {α V : Type*} [DecidableEq α] [DecidableEq V] (f : α → V)
     (G : LoopyMultigraph V) (A : Finset α) (h : ∀ i, degree G i = #{a ∈ A | f a = i}) :
     ∃ E : LoopyMultigraph α, (∀ a, degree E a = if a ∈ A then 1 else 0) ∧

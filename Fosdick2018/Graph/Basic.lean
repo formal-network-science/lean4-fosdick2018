@@ -74,7 +74,8 @@ theorem IsSwap.card_eq {G H : LoopyMultigraph V} (h : IsSwap G H) : H.card = G.c
   obtain ⟨u, v, x, y, h, rfl⟩ := h
   exact card_swap h
 
-/-- The reciprocal swap `(u,x), (v,y) ⇝ (u,v), (x,y)` undoes the swap `(u,v), (x,y) ⇝ (u,x), (v,y)`. -/
+/-- The reciprocal swap `(u,x), (v,y) ⇝ (u,v), (x,y)` undoes
+the swap `(u,v), (x,y) ⇝ (u,x), (v,y)`. -/
 theorem swap_swap {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v), s(x, y)} ≤ G) :
     {s(u, x), s(v, y)} ≤ swap G u v x y ∧ swap (swap G u v x y) u x v y = G := by
   refine ⟨Multiset.le_add_left _ _, ?_⟩

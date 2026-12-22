@@ -123,8 +123,9 @@ abbrev SwapsWithin (S : Finset (LoopyMultigraph α)) :
   Relation.ReflTransGen fun G H => IsSwap G H ∧ H ∈ S
 
 /-- The graph of graphs `𝒢` of a space `T` of stub-labeled graphs, a directed graph with vertex set
-`T`, by the number of its edges `E → E'`: one for each graph `F` that a double edge swap makes of `E`. The edge goes to
-`F` when `F` is in `T`; when the swap would leave the space, it is a self-loop at `E`. -/
+`T`, by the number of its edges `E → E'`: one for each graph `F` that a double edge swap makes of
+`E`. The edge goes to `F` when `F` is in `T`; when the swap would leave the space, it is a self-loop
+at `E`. -/
 noncomputable def graphOfGraphs (T : Finset (LoopyMultigraph α)) : Matrix T T ℕ :=
   fun E E' => {F | IsSwap (E : LoopyMultigraph α) F ∧ (if F ∈ T then F else E) = E'}.ncard
 
@@ -259,8 +260,8 @@ end Algorithms
 
 /-! ### Other samplers (Sections 1.3 and 3) -/
 
-/-- The degree sequence `{n, 1, …, 1}` of a star with `n` leaves, whose largest degree grows with the
-graph. -/
+/-- The degree sequence `{n, 1, …, 1}` of a star with `n` leaves, whose largest degree grows with
+the graph. -/
 def starDegrees (n : ℕ) : Option (Fin n) → ℕ := fun i => i.elim n fun _ => 1
 
 /-- The stub-matching process on a set `A` of unpaired stubs, as the probability with which it
@@ -285,9 +286,9 @@ open Classical in
 noncomputable def connectedSpace (k : V → ℕ) : Finset (LoopyMultigraph V) :=
   {G ∈ vertexSpace .simple k | IsConnected G}
 
-/-- The triangle-loop swap `(u,u), (v,v), (w,w) ⇝ (u,v), (v,w), (w,u)` at three different vertices, or
-its reciprocal. `f` gives the vertex of an edge end: it is the identity for vertex-labeled graphs,
-and the projection from the stubs to the vertices for stub-labeled ones. -/
+/-- The triangle-loop swap `(u,u), (v,v), (w,w) ⇝ (u,v), (v,w), (w,u)` at three different vertices,
+or its reciprocal. `f` gives the vertex of an edge end: it is the identity for vertex-labeled
+graphs, and the projection from the stubs to the vertices for stub-labeled ones. -/
 def IsTriangleLoopSwap {α : Type*} (f : α → V) (G H : LoopyMultigraph α) : Prop :=
   ∃ (R : LoopyMultigraph α) (u u' v v' w w' : α), f u = f u' ∧ f v = f v' ∧ f w = f w' ∧
     f u ≠ f v ∧ f v ≠ f w ∧ f w ≠ f u ∧

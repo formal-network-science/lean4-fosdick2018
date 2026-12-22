@@ -30,7 +30,8 @@ def DoubleSwap (G H : Finset (Sym2 V)) : Prop :=
   ∃ u v x y, s(u, v) ∈ G ∧ s(x, y) ∈ G ∧ s(u, v) ≠ s(x, y) ∧ s(u, x) ∉ G ∧ s(v, y) ∉ G ∧
     s(u, x) ≠ s(v, y) ∧ H = (G \ {s(u, v), s(x, y)}) ∪ {s(u, x), s(v, y)}
 
-/-- The triangle-loop swap `(u,u), (v,v), (w,w) ⇝ (u,v), (v,w), (w,u)`, which creates no multiedge. -/
+/-- The triangle-loop swap `(u,u), (v,v), (w,w) ⇝ (u,v), (v,w), (w,u)`, which creates no
+multiedge. -/
 def LoopsToTriangle (G H : Finset (Sym2 V)) : Prop :=
   ∃ u v w, u ≠ v ∧ v ≠ w ∧ w ≠ u ∧ s(u, u) ∈ G ∧ s(v, v) ∈ G ∧ s(w, w) ∈ G ∧
     s(u, v) ∉ G ∧ s(v, w) ∉ G ∧ s(w, u) ∉ G ∧

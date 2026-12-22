@@ -237,8 +237,8 @@ theorem stronglyConnected_stubLabeled_iff {S : Finset (LoopyMultigraph V)}
     exact mem_stubLabeled.2 ⟨h1, mem_singleton.1 h2 ▸ hm.2⟩
 
 /-- The path of vertex-labeled double edge swaps in the proof of Lemma 2.4: when `H` has an edge
-`(u,v)` that `G` does not have, `G` has edges `(u,x)` and `(v,y)` that `H` does not have, and the swap
-`(u,x), (v,y) ⇝ (u,v), (x,y)` brings `G` closer to `H`. -/
+`(u,v)` that `G` does not have, `G` has edges `(u,x)` and `(v,y)` that `H` does not have, and the
+swap `(u,x), (v,y) ⇝ (u,v), (x,y)` brings `G` closer to `H`. -/
 theorem swapsWithin_loopyMultigraph {G H : LoopyMultigraph V}
     (hG : G ∈ vertexSpace .loopyMultigraph k) (hH : H ∈ vertexSpace .loopyMultigraph k) :
     SwapsWithin (vertexSpace .loopyMultigraph k) G H := by
@@ -261,8 +261,8 @@ theorem swapsWithin_loopyMultigraph {G H : LoopyMultigraph V}
     (Multiset.card_le_card Multiset.inter_le_right).trans (card_eq_numEdges hH1).le
   exact .head ⟨hs, hm⟩ (ih _ (by omega) hm rfl)
 
-/-- **Lemma 2.4** (`stub_multi_connected`). The graph of stub-labeled loopy multigraphs is a strongly
-connected graph. -/
+/-- **Lemma 2.4** (`stub_multi_connected`). The graph of stub-labeled loopy multigraphs is a
+strongly connected graph. -/
 theorem lemma2_4 (k : V → ℕ) :
     StronglyConnected (graphOfGraphs (stubSpace .loopyMultigraph k)) := by
   refine (stronglyConnected_stubLabeled_iff subset_rfl).2 fun G hG H hH => ?_
@@ -342,8 +342,8 @@ theorem lemma2_10 (k : V → ℕ) :
   refine (stronglyConnected_stubLabeled_iff (vertexSpace_subset _ k)).2 fun G hG H hH => ?_
   exact swapsWithin_multigraph hG hH
 
-/-- Any two simple graphs with the same degrees are joined by double edge swaps through simple graphs,
-from the theorem that `External.Taylor1981` states. -/
+/-- Any two simple graphs with the same degrees are joined by double edge swaps through simple
+graphs, from the theorem that `External.Taylor1981` states. -/
 theorem swapsWithin_simple {G H : LoopyMultigraph V}
     (hG : G ∈ vertexSpace .simple k) (hH : H ∈ vertexSpace .simple k) :
     SwapsWithin (vertexSpace .simple k) G H := by
@@ -393,8 +393,8 @@ theorem stronglyConnected_vertexGraphOfGraphs {S : Finset (LoopyMultigraph V)}
     (fun _ _ => vertexGraphOfGraphs_pos) _ _
     (h ⟨E, mem_stubLabeled.2 ⟨hE, hG⟩⟩ ⟨F, mem_stubLabeled.2 ⟨hF, hH⟩⟩)
 
-/-- **Lemma 2.14** (`vertex_conn`). The graphs of vertex-labeled loopy multigraphs, of vertex-labeled
-multigraphs and of vertex-labeled simple graphs are strongly connected. -/
+/-- **Lemma 2.14** (`vertex_conn`). The graphs of vertex-labeled loopy multigraphs, of
+vertex-labeled multigraphs and of vertex-labeled simple graphs are strongly connected. -/
 theorem lemma2_14 (k : V → ℕ) :
     StronglyConnected (vertexGraphOfGraphs k (vertexSpace .loopyMultigraph k)) ∧
       StronglyConnected (vertexGraphOfGraphs k (vertexSpace .multigraph k)) ∧

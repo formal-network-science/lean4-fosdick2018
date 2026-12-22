@@ -24,7 +24,8 @@ open Classical in
 noncomputable def ofSimpleGraph (G : SimpleGraph V) : LoopyMultigraph V := G.edgeFinset.val
 
 omit [DecidableEq V] in
-theorem mem_ofSimpleGraph {G : SimpleGraph V} {e : Sym2 V} : e ∈ ofSimpleGraph G ↔ e ∈ G.edgeSet := by
+theorem mem_ofSimpleGraph {G : SimpleGraph V} {e : Sym2 V} :
+    e ∈ ofSimpleGraph G ↔ e ∈ G.edgeSet := by
   classical
   rw [ofSimpleGraph, Finset.mem_val, SimpleGraph.mem_edgeFinset]
 
@@ -57,7 +58,8 @@ theorem degree_ofSimpleGraph (G : SimpleGraph V) (i : V) :
       by_cases h1 : i = a
       · subst h1; simp [hab]
       · simp [h1]
-  rw [degree, Multiset.map_congr rfl h, Nat.card_eq_fintype_card, SimpleGraph.card_neighborSet_eq_degree,
+  rw [degree, Multiset.map_congr rfl h, Nat.card_eq_fintype_card,
+    SimpleGraph.card_neighborSet_eq_degree,
     ← SimpleGraph.card_incidenceFinset_eq_degree, SimpleGraph.incidenceFinset_eq_filter,
     card_filter]
   rfl

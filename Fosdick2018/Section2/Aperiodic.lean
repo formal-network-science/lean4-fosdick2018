@@ -66,8 +66,8 @@ theorem aperiodic_of_subset {T : Finset (LoopyMultigraph (Stub k))}
     have d3 := hn 3 (by norm_num) _ w3
     exact Nat.dvd_one.1 ((Nat.dvd_add_right d2).1 d3)
 
-/-- **Proof of Lemma 2.5** (`stub_single_edge`). When the graphs have a single edge, or none, the space
-has at most one graph. -/
+/-- **Proof of Lemma 2.5** (`stub_single_edge`). When the graphs have a single edge, or none, the
+space has at most one graph. -/
 theorem card_stubSpace_le_one (hM : numEdges k < 2) : #(stubSpace .loopyMultigraph k) ≤ 1 := by
   refine card_le_one.2 fun E hE F hF => ?_
   have hE1 := (mem_stubSpace.1 hE).1
@@ -116,7 +116,8 @@ theorem lemma2_9 {κ : Kind} (hκ : κ = .simple ∨ κ = .multigraph) (h : (stu
     fun hM => card_eq_one_of_subset (stubSpace_subset κ k) hM h⟩
 
 theorem card_vertexSpace_eq_one {S : Finset (LoopyMultigraph V)}
-    (hS : S ⊆ vertexSpace .loopyMultigraph k) (hM : numEdges k < 2) (hne : S.Nonempty) : #S = 1 := by
+    (hS : S ⊆ vertexSpace .loopyMultigraph k) (hM : numEdges k < 2) (hne : S.Nonempty) :
+    #S = 1 := by
   refine le_antisymm ?_ hne.card_pos
   refine le_trans (card_le_card fun G hG => ?_)
     (card_image_le (s := stubSpace .loopyMultigraph k) (f := unlabel)) |>.trans

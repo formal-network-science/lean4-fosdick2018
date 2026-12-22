@@ -23,8 +23,8 @@ theorem swapsTo_swap {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v), s(x, y
         else (weight G u x + 1) * (weight G v y + 1)) * if u = x ∨ v = y then 2 else 1 := by
   sorry
 
-/-- **Supplementary materials** (`accept3_eq`). The algorithm makes a swap that changes the graph with
-probability `min(1, SwapsFrom / SwapsTo)`, the numbers of reverse and of forward swaps. On four
+/-- **Supplementary materials** (`accept3_eq`). The algorithm makes a swap that changes the graph
+with probability `min(1, SwapsFrom / SwapsTo)`, the numbers of reverse and of forward swaps. On four
 distinct vertices the numbers of edges after the swap are `w_ux + 1` and `w_vy + 1`; the example in
 Section 2.4 prints the ratio without the `+ 1`. -/
 theorem accept3_eq {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v), s(x, y)} ≤ G)
@@ -33,8 +33,8 @@ theorem accept3_eq {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v), s(x, y)}
       min 1 ((swapsTo (swap G u v x y) u x v y : ℝ) / swapsTo G u v x y) := by
   sorry
 
-/-- **Supplementary materials** (`alg_vertex_complex_apply`). The probability of a transition `G → G'`,
-`G ≠ G'`, is that of the less frequent of the swap and its reverse. -/
+/-- **Supplementary materials** (`alg_vertex_complex_apply`). The probability of a transition `G →
+G'`, `G ≠ G'`, is that of the less frequent of the swap and its reverse. -/
 theorem algorithm3_apply {S : Finset (LoopyMultigraph V)} {G G' : S} (hne : G ≠ G') {u v x y : V}
     (h : {s(u, v), s(x, y)} ≤ (G : LoopyMultigraph V))
     (h' : (G' : LoopyMultigraph V) = swap G u v x y) :
@@ -42,15 +42,15 @@ theorem algorithm3_apply {S : Finset (LoopyMultigraph V)} {G G' : S} (hne : G �
       min (swapsTo G.1 u v x y) (swapsTo G'.1 u x v y) / (G.1.card * (G.1.card - 1) : ℝ) := by
   sorry
 
-/-- The algorithm of the supplementary materials makes every transition to another graph with at least
-the probability of Algorithm 2 (`alg3_ge_alg2`). The paper calls it more efficient. -/
+/-- The algorithm of the supplementary materials makes every transition to another graph with at
+least the probability of Algorithm 2 (`alg3_ge_alg2`). The paper calls it more efficient. -/
 theorem algorithm2_le_algorithm3 {S : Finset (LoopyMultigraph V)} {G G' : S} (hne : G ≠ G') :
     algorithm2 S G G' ≤ algorithm3 S G G' := by
   sorry
 
-/-- **Supplementary materials** (`alg_vertex_complex_any`). For any nonempty space `S` of graphs with
-degree sequence `k` whose graph of vertex-labeled graphs is strongly connected, the algorithm of the
-supplementary materials samples uniformly from `S`. -/
+/-- **Supplementary materials** (`alg_vertex_complex_any`). For any nonempty space `S` of graphs
+with degree sequence `k` whose graph of vertex-labeled graphs is strongly connected, the algorithm
+of the supplementary materials samples uniformly from `S`. -/
 theorem isUniformSampler_algorithm3 {S : Finset (LoopyMultigraph V)}
     (hS : S ⊆ vertexSpace .loopyMultigraph k) (hne : S.Nonempty)
     (hconn : StronglyConnected (vertexGraphOfGraphs k S)) :
