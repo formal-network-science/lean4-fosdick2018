@@ -312,4 +312,96 @@ theorem flipper_not_uniform :
   rw [← mul_sum, h2, hf, hc] at h1
   norm_num at h1
 
+/-- The transition matrix of a 3-Flipper chain that proposes every path with the same probability in
+every graph: four vertices are selected uniformly at random, and the endpoints are swapped if the
+vertices are a path of three edges of the graph and the result is in `T`; otherwise the graph is
+resampled. -/
+noncomputable def flipperChainFixed (T : Finset (LoopyMultigraph V)) : Matrix T T ℝ := fun G G' =>
+  #{p : V × V × V × V | (if p ∈ threePaths G.1 ∧ swap G.1 p.1 p.2.1 p.2.2.1 p.2.2.2 ∈ T then
+    swap G.1 p.1 p.2.1 p.2.2.1 p.2.2.2 else G.1) = G'.1} / Fintype.card (V × V × V × V)
+
+/-- The flip of a path `(a,b,c,d)` leaves the path `(a,c,b,d)`, whose flip restores the graph. -/
+theorem mem_threePaths_swap {G : LoopyMultigraph V} {a b c d : V}
+    (h : (a, b, c, d) ∈ threePaths G) :
+    (a, c, b, d) ∈ threePaths (swap G a b c d) ∧ swap (swap G a b c d) a c b d = G := by
+  obtain ⟨hn, h1, h2, h3⟩ : [a, b, c, d].Nodup ∧ s(a, b) ∈ G ∧ s(b, c) ∈ G ∧ s(c, d) ∈ G := by
+    simpa [threePaths] using h
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+    not_false_eq_true, List.nodup_nil, and_true] at hn
+  obtain ⟨⟨hab, hac, had⟩, ⟨hbc, hbd⟩, hcd⟩ := hn
+  have hP : {s(a, b), s(c, d)} ≤ G := by
+    refine pair_le_iff.2 ⟨h1, (Multiset.mem_erase_of_ne fun he => ?_).2 h3⟩
+    rcases Sym2.eq_iff.1 he with ⟨h, -⟩ | ⟨-, h⟩
+    · exact hac h.symm
+    · exact had h.symm
+  obtain ⟨h4, h5⟩ := swap_swap hP
+  obtain ⟨h6, h7⟩ := pair_le_iff.1 h4
+  refine ⟨?_, h5⟩
+  have h8 : s(c, b) ∈ swap G a b c d := by
+    refine Multiset.mem_add.2 (.inl ?_)
+    rw [← Multiset.count_pos, Multiset.count_sub, Multiset.count_eq_zero_of_notMem
+      (s := {s(a, b), s(c, d)}), Nat.sub_zero, Multiset.count_pos, Sym2.eq_swap]
+    · exact h2
+    · rw [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton, Sym2.eq_iff,
+        Sym2.eq_iff]
+      rintro ((⟨h, -⟩ | ⟨h, -⟩) | (⟨-, h⟩ | ⟨-, h⟩))
+      · exact hac h.symm
+      · exact hbc h.symm
+      · exact hbd h
+      · exact hbc h
+  simp only [threePaths, mem_filter_univ, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+    or_false, not_or, not_false_eq_true, List.nodup_nil, and_true]
+  exact ⟨⟨⟨hac, hab, had⟩, ⟨Ne.symm hbc, hcd⟩, hbd⟩, h6, h8, Multiset.mem_of_mem_erase h7⟩
+
+/-- **Section 3.2** (`flipper_uniform`). A 3-Flipper chain that proposes every path with the same
+probability in every graph has the uniform distribution as a stationary distribution, on every space
+of graphs, also when it occasionally makes a step of another chain with a doubly stochastic matrix
+`B`, such as one with the bowtie swap. This is the correct form of the statement of the paper, whose
+chain selects a path uniformly among those of the graph (`flipper_not_uniform`). -/
+theorem flipper_uniform [Nonempty V] {T : Finset (LoopyMultigraph V)} {B : Matrix T T ℝ}
+    (hB : B ∈ doublyStochastic ℝ T) {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
+    Matrix.vecMul (fun _ => 1 / (#T : ℝ)) ((1 - ε) • flipperChainFixed T + ε • B) =
+      fun _ => 1 / (#T : ℝ) := by
+  have hsymm : ∀ G G' : T, flipperChainFixed T G G' = flipperChainFixed T G' G := by
+    have hle : ∀ G G' : T, G ≠ G' →
+        #{p : V × V × V × V | (if p ∈ threePaths G.1 ∧ swap G.1 p.1 p.2.1 p.2.2.1 p.2.2.2 ∈ T then
+          swap G.1 p.1 p.2.1 p.2.2.1 p.2.2.2 else G.1) = G'.1} ≤
+        #{p : V × V × V × V | (if p ∈ threePaths G'.1 ∧ swap G'.1 p.1 p.2.1 p.2.2.1 p.2.2.2 ∈ T
+          then swap G'.1 p.1 p.2.1 p.2.2.1 p.2.2.2 else G'.1) = G.1} := by
+      intro G G' hne
+      refine card_le_card_of_injOn (fun p => (p.1, p.2.2.1, p.2.1, p.2.2.2)) ?_ ?_
+      · rintro ⟨a, b, c, d⟩ hp
+        simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hp ⊢
+        split_ifs at hp with hc
+        · obtain ⟨h2, h3⟩ := mem_threePaths_swap hc.1
+          rw [← hp, h3]
+          exact ite_eq_left ⟨h2, G.2⟩
+        · exact absurd (Subtype.ext hp) hne
+      · rintro ⟨a, b, c, d⟩ - ⟨a', b', c', d'⟩ - h
+        simp only [Prod.mk.injEq] at h ⊢
+        exact ⟨h.1, h.2.2.1, h.2.1, h.2.2.2⟩
+    intro G G'
+    rcases eq_or_ne G G' with rfl | hne
+    · rfl
+    · rw [flipperChainFixed, flipperChainFixed, le_antisymm (hle G G' hne) (hle G' G hne.symm)]
+  have hrow : ∀ G : T, ∑ G', flipperChainFixed T G G' = 1 := by
+    intro G
+    simp only [flipperChainFixed]
+    rw [← sum_div, div_eq_one_iff_eq (by positivity), ← Nat.cast_sum, Nat.cast_inj]
+    let f : V × V × V × V → T := fun p =>
+      ⟨if p ∈ threePaths G.1 ∧ swap G.1 p.1 p.2.1 p.2.2.1 p.2.2.2 ∈ T then
+        swap G.1 p.1 p.2.1 p.2.2.1 p.2.2.2 else G.1, by
+          split_ifs with h
+          · exact h.2
+          · exact G.2⟩
+    rw [← card_univ, card_eq_sum_card_fiberwise (f := f) (t := univ) fun _ _ => mem_univ _]
+    refine sum_congr rfl fun G' _ => congrArg card (filter_congr fun p _ => ?_)
+    exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
+  have hF : flipperChainFixed T ∈ doublyStochastic ℝ T :=
+    mem_doublyStochastic_iff_sum.2 ⟨fun G G' => by unfold flipperChainFixed; positivity, hrow,
+      fun G' => by rw [← hrow G']; exact sum_congr rfl fun G _ => hsymm G G'⟩
+  have := vecMul_uniform_of_mem_doublyStochastic
+    (convex_doublyStochastic hF hB (sub_nonneg.2 h1) h0 (sub_add_cancel 1 ε))
+  rwa [Fintype.card_coe] at this
+
 end Fosdick2018

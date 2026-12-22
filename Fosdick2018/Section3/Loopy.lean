@@ -355,6 +355,43 @@ theorem loopy_disconnected_zero :
   have h' := loopy_disconnected_iff h
   exact ⟨h, h'.1.2 ⟨by decide, .inl (by decide)⟩, h'.2.2 ⟨by decide, .inl (by decide)⟩⟩
 
+/-- **Section 3.2** (`loopy_disconnected_nongraphical`). The degree sequences that no simple graph
+has may have loopy graphs, and among them there are further exceptions: with the degrees
+`{5,3,3,3}` no double edge swap leads from the graph with a self-loop at the first vertex only to
+another loopy graph. -/
+theorem loopy_disconnected_nongraphical :
+    ¬ (vertexSpace .simple ![5, 3, 3, 3]).Nonempty ∧
+      ¬ StronglyConnected (graphOfGraphs (stubSpace .loopy ![5, 3, 3, 3])) ∧
+      ¬ StronglyConnected
+        (vertexGraphOfGraphs ![5, 3, 3, 3] (vertexSpace .loopy ![5, 3, 3, 3])) := by
+  have h : ¬ StronglyConnected
+      (vertexGraphOfGraphs ![5, 3, 3, 3] (vertexSpace .loopy ![5, 3, 3, 3])) := by
+    set G : LoopyMultigraph (Fin 4) :=
+      {s(0, 0), s(0, 1), s(0, 2), s(0, 3), s(1, 2), s(1, 3), s(2, 3)}
+    set H : LoopyMultigraph (Fin 4) :=
+      {s(0, 0), s(0, 1), s(0, 2), s(0, 3), s(1, 1), s(2, 2), s(3, 3)}
+    have hG : G ∈ vertexSpace .loopy ![5, 3, 3, 3] := by
+      rw [mem_vertexSpace]; decide +kernel
+    have hH : H ∈ vertexSpace .loopy ![5, 3, 3, 3] := by
+      rw [mem_vertexSpace]; decide +kernel
+    have key : ∀ u v x y : Fin 4, {s(u, v), s(x, y)} ≤ G →
+        G = swap G u v x y ∨ ¬ Kind.loopy.Allows (swap G u v x y) := by
+      decide +kernel
+    refine not_stronglyConnected_of_isolated hG hH (by decide +kernel) ?_
+    rintro F ⟨u, v, x, y, h, rfl⟩
+    exact (key u v x y h).imp_right fun h1 h2 => h1 (mem_vertexSpace.1 h2).2
+  refine ⟨?_, fun h' =>
+    h ((stronglyConnected_stubLabeled_iff_vertex (vertexSpace_subset _ _)).1 h'), h⟩
+  rintro ⟨G, hG⟩
+  obtain ⟨hdeg, hs⟩ := mem_vertexSpace.1 hG
+  obtain ⟨H, rfl⟩ := exists_ofSimpleGraph hs
+  classical
+  have h0 := hdeg 0
+  rw [degree_ofSimpleGraph, Nat.card_eq_fintype_card, H.card_neighborSet_eq_degree] at h0
+  have h1 := H.degree_lt_card_verts 0
+  rw [h0] at h1
+  exact absurd h1 (by decide)
+
 /-- **Section 5.1, footnote** (`loopy_algorithms`). When the space of loopy graphs is connected
 under double edge swaps, because the positive degrees are neither all two nor those of a clique, the
 algorithms of Section 2 sample uniformly from it. -/

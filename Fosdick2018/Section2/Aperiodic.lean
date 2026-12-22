@@ -29,10 +29,11 @@ theorem aperiodic_of_cycles {S : Type*} [Fintype S] [DecidableEq S] {W : Matrix 
       ((Nat.dvd_add_right (hn 2 (by norm_num) _ w2)).1 (hn 3 (by norm_num) _ w3))
 
 /-- The self-loops and the cycles in the graph of graphs of a subspace `T` of the stub-labeled loopy
-multigraphs. A rejected swap is a self-loop. Without rejected swaps there are cycles of length two
-and three: `(a,b),(c,d) ⇝ (a,c),(b,d)`, then `(a,c),(d,b) ⇝ (a,d),(c,b)`, then
-`(a,d),(b,c) ⇝ (a,b),(d,c)`. -/
-theorem exists_cycles {T : Finset (LoopyMultigraph (Stub k))}
+multigraphs. A rejected swap is a self-loop. A graph without rejected swaps is on cycles of length
+two and three: `(a,b),(c,d) ⇝ (a,c),(b,d)`, then `(a,c),(d,b) ⇝ (a,d),(c,b)`, then
+`(a,d),(b,c) ⇝ (a,b),(d,c)`. For subspaces the paper has another argument (`exists_cycles`), which
+uses that the space of loopy multigraphs is connected. -/
+theorem exists_cycles_direct {T : Finset (LoopyMultigraph (Stub k))}
     (hT : T ⊆ stubSpace .loopyMultigraph k) (hM : 2 ≤ numEdges k) (hne : T.Nonempty) :
     (∃ E, 0 < graphOfGraphs T E E) ∨ ∃ E₀ E₁ E₂, 0 < graphOfGraphs T E₀ E₁ ∧
       0 < graphOfGraphs T E₁ E₀ ∧ 0 < graphOfGraphs T E₁ E₂ ∧ 0 < graphOfGraphs T E₂ E₀ := by
@@ -96,14 +97,33 @@ theorem eq_stubSpace_of_no_rejected {T : Finset (LoopyMultigraph (Stub k))}
           ⟨B.1, (⟨hs, hB⟩ : IsSwap A.1 B.1 ∧ B.1 ∉ T)⟩).ne' h0
       · exact absurd hAB (lt_irrefl _)
 
-/-- **Section 2.3** (`stub_aperiodic_any`). The graph of graphs of any nonempty subspace `T` of the
-stub-labeled loopy multigraphs with degree sequence `k` is aperiodic, when the graphs have at least
-two edges: a rejected swap is a self-loop, and without rejected swaps there are cycles of length two
-and three (`exists_cycles`). -/
-theorem aperiodic_of_subset {T : Finset (LoopyMultigraph (Stub k))}
+/-- The cycles of the proof of Lemma 2.5. No swap of a stub-labeled loopy multigraph is rejected,
+and a graph with two edges is on cycles of length two and three in the graph of graphs. -/
+theorem exists_cycles_stubSpace (hM : 2 ≤ numEdges k)
+    (hne : (stubSpace .loopyMultigraph k).Nonempty) :
+    ∃ E₀ E₁ E₂, 0 < graphOfGraphs (stubSpace .loopyMultigraph k) E₀ E₁ ∧
+      0 < graphOfGraphs (stubSpace .loopyMultigraph k) E₁ E₀ ∧
+      0 < graphOfGraphs (stubSpace .loopyMultigraph k) E₁ E₂ ∧
+      0 < graphOfGraphs (stubSpace .loopyMultigraph k) E₂ E₀ := by
+  refine (exists_cycles_direct subset_rfl hM hne).resolve_left ?_
+  rintro ⟨E, hE⟩
+  rw [graphOfGraphs_apply_self subset_rfl] at hE
+  obtain ⟨F, hF, hF'⟩ := Set.nonempty_of_ncard_ne_zero hE.ne'
+  refine hF' (mem_stubSpace.2 ⟨fun s => ?_, allows_loopyMultigraph _⟩)
+  rw [hF.degree_eq, (mem_stubSpace.1 E.2).1]
+
+/-- The self-loop, or the cycles, in the graph of graphs of a subspace of the stub-labeled loopy
+multigraphs, by the argument of Lemma 2.9: when no swap is rejected the space is the whole one, and
+the cycles are those of Lemma 2.5. -/
+theorem exists_cycles {T : Finset (LoopyMultigraph (Stub k))}
     (hT : T ⊆ stubSpace .loopyMultigraph k) (hM : 2 ≤ numEdges k) (hne : T.Nonempty) :
-    Aperiodic (graphOfGraphs T) :=
-  aperiodic_of_cycles (exists_cycles hT hM hne)
+    (∃ E, 0 < graphOfGraphs T E E) ∨ ∃ E₀ E₁ E₂, 0 < graphOfGraphs T E₀ E₁ ∧
+      0 < graphOfGraphs T E₁ E₀ ∧ 0 < graphOfGraphs T E₁ E₂ ∧ 0 < graphOfGraphs T E₂ E₀ := by
+  by_cases h : ∀ E, graphOfGraphs T E E = 0
+  · obtain rfl := eq_stubSpace_of_no_rejected hT hne h
+    exact .inr (exists_cycles_stubSpace hM hne)
+  · push Not at h
+    exact .inl (h.imp fun _ => Nat.pos_of_ne_zero)
 
 /-- **Proof of Lemma 2.5** (`stub_single_edge`). When the graphs have a single edge, or none, the
 space has at most one graph. -/
@@ -142,8 +162,21 @@ none, it has exactly one vertex, and "is trivially aperiodic". -/
 theorem lemma2_5 (h : (stubSpace .loopyMultigraph k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (graphOfGraphs (stubSpace .loopyMultigraph k))) ∧
       (numEdges k < 2 → #(stubSpace .loopyMultigraph k) = 1) := by
-  exact ⟨fun hM => aperiodic_of_subset subset_rfl hM h,
+  exact ⟨fun hM => aperiodic_of_cycles (.inr (exists_cycles_stubSpace hM h)),
     fun hM => card_eq_one_of_subset subset_rfl hM h⟩
+
+/-- **Section 2.3** (`stub_aperiodic_any`). The graph of graphs of any nonempty subspace `T` of the
+stub-labeled loopy multigraphs with degree sequence `k` is aperiodic, when the graphs have at least
+two edges: a rejected swap is a self-loop, and without rejected swaps the graph of graphs is that of
+the loopy multigraphs, which is aperiodic by Lemma 2.5. -/
+theorem aperiodic_of_subset {T : Finset (LoopyMultigraph (Stub k))}
+    (hT : T ⊆ stubSpace .loopyMultigraph k) (hM : 2 ≤ numEdges k) (hne : T.Nonempty) :
+    Aperiodic (graphOfGraphs T) := by
+  by_cases h : ∀ E, graphOfGraphs T E E = 0
+  · obtain rfl := eq_stubSpace_of_no_rejected hT hne h
+    exact (lemma2_5 hne).1 hM
+  · push Not at h
+    exact aperiodic_of_cycles (.inl (h.imp fun _ => Nat.pos_of_ne_zero))
 
 /-- **Proof of Lemma 2.9** (`no_rejected_swaps`). When all the degrees are less than two there are
 no rejected swaps: every stub-labeled loopy multigraph is simple, so the graph of stub-labeled

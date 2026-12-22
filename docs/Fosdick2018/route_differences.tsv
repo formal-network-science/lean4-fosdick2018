@@ -16,12 +16,10 @@
 *	+loop_pair_rewire	the two swaps of a pair of edges coincide exactly for a self-loop, a step of the count of the swaps
 # Lemmas proved for every subspace, as the paper observes after Lemma 2.9 and Lemma 2.16.
 stub_multi_regular	+stub_regular_any	the argument of the paper, made once for every subspace; the lemma is the case of the whole space
-stub_multi_aperiodic	+stub_aperiodic_any	the argument of the paper, made once for every subspace; the lemma is the case of the whole space
 stub_regular_any	-stub_regular	the general claim is proved first, by the argument of Lemma 2.8, and gives the lemma
 stub_aperiodic_any	-stub_aperiodic	the general claim is proved first, by the argument of Lemma 2.9, and gives the lemma
 stub_regular	-stub_multi_regular	the paper repeats the count of Lemma 2.3 ("As in Lemma 2.3"): stub_swaps_count, which both use
 stub_regular	+stub_regular_any	the argument of the paper, made once for every subspace
-stub_aperiodic	-stub_multi_aperiodic	the cycles of length two and three of Lemma 2.5 are in the general claim, for a graph without rejected swaps
 stub_aperiodic	+stub_aperiodic_any	the argument of the paper, made once for every subspace
 stub_multi_noloops_connected	-stub_multi_connected	the paper adjusts the argument of Lemma 2.4, not its statement: the lemmas on one swap that brings two graphs closer are used by both
 vertex_conn	+vertex_conn_any	the argument of the paper, made once for every subspace
