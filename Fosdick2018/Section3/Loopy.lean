@@ -509,8 +509,8 @@ theorem algorithm2_pos {S : Finset (LoopyMultigraph V)} (hS : S ⊆ vertexSpace 
 
 /-- **Section 3.2** (`triangle_loop_vertex`). Algorithm 2, modified to make a triangle-loop swap
 occasionally, samples uniformly from the vertex-labeled loopy graphs, for every degree sequence. In
-the source (Nishimura 2018, arXiv:1701.04888, Algorithm 2) the acceptance factor `1/2` of a swap with
-a self-loop, which vertex-labeled graphs need, has the condition of the stub-labeled ones. -/
+the source (Nishimura 2018, arXiv:1701.04888, Algorithm 2) the acceptance factor `1/2` of a swap
+with a self-loop, which vertex-labeled graphs need, has the condition of the stub-labeled ones. -/
 theorem isUniformSampler_triangleLoop_vertex {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1)
     (hne : (vertexSpace .loopy k).Nonempty) :
     IsUniformSampler ((1 - ε) • algorithm2 (vertexSpace .loopy k) +
@@ -549,9 +549,9 @@ theorem isUniformSampler_triangleLoop_vertex {ε : ℝ} (h0 : 0 < ε) (h1 : ε <
 
 /-- **Section 3.2** (`triangle_loop_stub`). Algorithm 1, modified to make a triangle-loop swap
 occasionally, samples uniformly from the stub-labeled loopy graphs, for every degree sequence. Three
-self-loops become one of eight stub-labeled triangles, and a triangle becomes them in one way, so a
-triangle-loop swap is accepted with probability `1/8` here; the source (Nishimura 2018,
-arXiv:1701.04888, Algorithm 2) has no such factor. -/
+self-loops become one of eight stub-labeled triangles, and a triangle becomes them in one way, so
+the swap of a triangle into three self-loops is accepted with probability `1/8` here; the source
+(Nishimura 2018, arXiv:1701.04888, Algorithm 2) has no such factor. -/
 theorem isUniformSampler_triangleLoop_stub {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1)
     (hne : (stubSpace .loopy k).Nonempty) :
     IsUniformSampler ((1 - ε) • algorithm1 (stubSpace .loopy k) +

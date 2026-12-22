@@ -3,8 +3,8 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of the libraries this
--- repository requires, every module of `Fosdick2018/` (`Basic/`, `External/` and the paper's
+-- traversal (the module system hides them from a plain `import`): every module of the libraries
+-- this repository requires, every module of `Fosdick2018/` (`Basic/`, `External/` and the paper's
 -- library) and the paper's Solution in `palomar/`, but no Challenge, which holds a copy of the
 -- paper's definitions under the library's names. Generate the lines of this repository with
 --   { find Fosdick2018 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
@@ -246,6 +246,7 @@ meta def paperResults : List (String × Name) :=
    ("stub_MCMC_any", ``Fosdick2018.isUniformSampler_algorithm1),
    ("Lemma 2.8", ``Fosdick2018.lemma2_8),
    ("no_rejected_swaps", ``Fosdick2018.stubSpace_eq_of_degree_lt_two),
+   ("no_rejected_whole_space", ``Fosdick2018.eq_stubSpace_of_no_rejected),
    ("Lemma 2.9", ``Fosdick2018.lemma2_9),
    ("Lemma 2.10", ``Fosdick2018.lemma2_10),
    ("Lemma 2.11", ``Fosdick2018.lemma2_11),

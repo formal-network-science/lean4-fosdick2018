@@ -115,7 +115,9 @@ theorem vas_card_vertexSpace_star (n : ℕ) : #(vertexSpace .simple (starDegrees
 vastly more common among the vertex-labeled than among the stub-labeled graphs: whatever the bound
 `B`, for every large even `n` the odds of a graph with self-loops or multiedges against a simple
 graph, under the degree sequence `{n, 1, …, 1}`, are at least `B` times as large in the uniform
-distribution over the vertex-labeled graphs as in the one over the stub-labeled graphs. -/
+distribution over the vertex-labeled graphs as in the one over the stub-labeled graphs. The
+comparison is of the odds: for these degree sequences the proportion of the graphs with self-loops
+or multiedges tends to one in both spaces. -/
 theorem nonsimple_vastly_more_common (B : ℕ) :
     ∃ N, ∀ n ≥ N, Even n → 0 < #(vertexSpace .simple (starDegrees n)) ∧
       B * ((#{E ∈ stubSpace .loopyMultigraph (starDegrees n) |

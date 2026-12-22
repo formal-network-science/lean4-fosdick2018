@@ -70,7 +70,8 @@ theorem directed_triangle :
 
 /-- **Section 3.2** (`directed_connected`). With directed triangle reversals, directed double edge
 swaps transform any simple directed graph into any other with the same out- and in-degrees (Kleitman
-and Wang 1973, Rao, Jana and Bandyopadhyay 1996, LaMar 2011). -/
+and Wang 1973, Rao, Jana and Bandyopadhyay 1996, LaMar 2011). The proof is an argument of this
+formalization (`External/Rao1996`). -/
 theorem directed_connected {D D' : Finset (V × V)} (hD : ∀ a, (a, a) ∉ D) (hD' : ∀ a, (a, a) ∉ D')
     (hout : ∀ i, outDegree D i = outDegree D' i) (hin : ∀ i, inDegree D i = inDegree D' i) :
     Relation.ReflTransGen (fun A B => IsDirectedSwap A B ∨ IsTriangleReversal A B) D D' :=
@@ -149,10 +150,10 @@ theorem chungLu_expected_degree {d : V → ℝ} (h0 : ∀ i, 0 ≤ d i) (hpos : 
     field_simp
 
 /-- **Section 5.3, footnote** (`chung_lu_edge`). The expected number of edges between `i` and `j` in
-the Chung–Lu model is `d_i d_j / ∑ d_l`. The condition of the footnote is what makes the weights
-probabilities (`chungLu_expected_degree`). The footnote says that the expectation over the
-stub-labeled loopy multigraphs is identical, but that one is `k_i k_j / (2M - 1)`
-(`stubExpectation_adjacency`). -/
+the Chung–Lu model is `d_i d_j / ∑ d_l`, also for `i = j`. The condition of the footnote is
+what makes the weights probabilities (`chungLu_expected_degree`). The footnote says that the
+expectation over the stub-labeled loopy multigraphs is identical, but that one is
+`k_i k_j / (2M - 1)` for `i ≠ j` (`stubExpectation_adjacency`). -/
 theorem chungLu_expected_edge (d : V → ℝ) (i j : V) :
     ∑ E, chungLuProb d E * (if s(i, j) ∈ E then 1 else 0) = d i * d j / ∑ l, d l := by
   exact (sum_prod_ite_mem_one_sub_mul _ s(i, j)).trans (by simp [Sym2.toMultiset])

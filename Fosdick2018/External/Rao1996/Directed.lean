@@ -27,8 +27,8 @@ steps of a closed walk, and the entry at the row and the column where they begin
 - if the entry is a step from where they begin to where they end, it gives a shorter closed walk;
 - otherwise, if it is not on the diagonal, a switching of `D` or of `D'` on the three arcs and this
   entry brings the graphs closer (`closer_of_square`);
-- if it is on the diagonal for all choices of the three steps, the closed walk has six steps, and it
-  consists of a directed triangle of `D` and of its reversal in `D'` (`closer_of_triangle`). -/
+- if it is on the diagonal for all choices of the three steps, the walk closes after six steps, and
+  these six are a directed triangle of `D` and its reversal in `D'` (`closer_of_triangle`). -/
 
 @[expose] public section
 

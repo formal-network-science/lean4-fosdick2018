@@ -314,8 +314,7 @@ theorem sum_adjacency_class (G : LoopyMultigraph V) (d d' : ℕ) :
 
 /-- **Section 5.3** (`q_ckk_const`). With all the vertices in one group, equation (6) gives the
 modularity zero, and equation (7) gives the expected number of the edges between vertices of the
-same degree divided by `2M`. It is zero when the numbers `C_{d,d}` count each edge twice, but then
-(7) still differs from (6) for other groups (`modularityGeneric_double`). -/
+same degree divided by `2M`. -/
 theorem modularityGeneric_const {κ : Kind} (hM : 0 < numEdges k) {G : LoopyMultigraph V}
     (hG : G ∈ vertexSpace κ k) :
     modularity k G (fun _ => ()) = 0 ∧
@@ -410,11 +409,11 @@ theorem stubExpectation_degreeClassEdges (heven : Even (∑ i, k i)) (d d' : ℕ
   push_cast at h
   exact h.symm
 
-/-- **Section 5.3** (`q_ckk_double`). Equation (7) does not extend equation (6), even when the numbers
-`C_{d,d}` count each edge twice. For the degree sequence `{3,3,2,2}`, the graph with the edge `(0,1)`
-and a self-loop at each vertex, and the groups `{0,1}` and `{2,3}`, equation (6) gives `12/25`. With
-the expected numbers of edges over the stub-labeled loopy multigraphs, equation (7) gives `23/30`, and
-`8/15` when `C_{d,d}` counts each edge twice. -/
+/-- **Section 5.3** (`q_ckk_double`). Equation (7) does not extend equation (6), even when the
+numbers `C_{d,d}` count each edge twice. For the degree sequence `{3,3,2,2}`, the graph with the
+edge `(0,1)` and a self-loop at each vertex, and the groups `{0,1}` and `{2,3}`, equation (6) gives
+`12/25`. With the expected numbers of edges over the stub-labeled loopy multigraphs, equation (7)
+gives `23/30`, and `8/15` when `C_{d,d}` counts each edge twice. -/
 theorem modularityGeneric_double :
     let k : Fin 4 → ℕ := ![3, 3, 2, 2]
     let G : LoopyMultigraph (Fin 4) := {s(0, 0), s(0, 1), s(1, 1), s(2, 2), s(3, 3)}

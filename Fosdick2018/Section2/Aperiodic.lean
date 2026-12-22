@@ -69,6 +69,33 @@ theorem exists_cycles {T : Finset (LoopyMultigraph (Stub k))}
     exact .inr ⟨⟨E, hE⟩, ⟨_, hrej _ h1⟩, ⟨_, hrej _ h2⟩, hstep h1, hstep h1.symm, hstep h12,
       hstep h2.symm⟩
 
+/-- **Proof of Lemma 2.9** (`no_rejected_whole_space`). A nonempty subspace of the stub-labeled
+loopy multigraphs in which no swap is rejected is the whole space, by Lemma 2.4. -/
+theorem eq_stubSpace_of_no_rejected {T : Finset (LoopyMultigraph (Stub k))}
+    (hT : T ⊆ stubSpace .loopyMultigraph k) (hne : T.Nonempty)
+    (h : ∀ E, graphOfGraphs T E E = 0) : T = stubSpace .loopyMultigraph k := by
+  classical
+  obtain ⟨E, hE⟩ := hne
+  refine hT.antisymm fun F hF => ?_
+  suffices ∀ F' : stubSpace .loopyMultigraph k, Relation.ReflTransGen
+      (fun a b => 0 < graphOfGraphs (stubSpace .loopyMultigraph k) a b) ⟨E, hT hE⟩ F' →
+      F'.1 ∈ T from this ⟨F, hF⟩ (lemma2_4 k _ _)
+  intro F' hF'
+  induction hF' with
+  | refl => exact hE
+  | @tail A B _ hAB ih =>
+    by_cases hne : A = B
+    · exact hne ▸ ih
+    · rw [graphOfGraphs_apply_of_ne hne] at hAB
+      split_ifs at hAB with hs
+      · by_contra hB
+        have h0 := h ⟨A.1, ih⟩
+        rw [graphOfGraphs_apply_self hT] at h0
+        exact ((Set.ncard_pos ((finite_isSwap A.1).subset
+          fun F hF => (id hF : _ ∧ _).1)).2
+          ⟨B.1, (⟨hs, hB⟩ : IsSwap A.1 B.1 ∧ B.1 ∉ T)⟩).ne' h0
+      · exact absurd hAB (lt_irrefl _)
+
 /-- **Section 2.3** (`stub_aperiodic_any`). The graph of graphs of any nonempty subspace `T` of the
 stub-labeled loopy multigraphs with degree sequence `k` is aperiodic, when the graphs have at least
 two edges: a rejected swap is a self-loop, and without rejected swaps there are cycles of length two

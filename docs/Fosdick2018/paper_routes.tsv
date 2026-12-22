@@ -64,6 +64,7 @@ stub_aperiodic_any	claim	1	stub_aperiodic
 stub_MCMC_any	claim	1	stub_regular_any,stub_aperiodic_any,three_conditions
 stub_regular	lemma	1	stub_multi_regular
 no_rejected_swaps	step	0	
+no_rejected_whole_space	step	1	stub_multi_connected
 stub_aperiodic	lemma	1	stub_multi_aperiodic
 stub_multi_noloops_connected	lemma	1	stub_multi_connected
 stub_simple_connected	lemma	0	

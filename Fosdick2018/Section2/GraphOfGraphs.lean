@@ -45,8 +45,8 @@ theorem graphOfGraphs_apply_of_ne {α : Type*} [DecidableEq α] {T : Finset (Loo
   rw [graphOfGraphs, hs]
   split_ifs <;> simp
 
-/-- **Section 2.2** (`reciprocated`). The edges of a graph of graphs are reciprocated: it has as
-many from `E` to `E'` as from `E'` to `E`. -/
+/-- **Section 2.2** (`reciprocated`). The edges of a graph of stub-labeled graphs are
+reciprocated: it has as many from `E` to `E'` as from `E'` to `E`. -/
 theorem graphOfGraphs_symm {α : Type*} [DecidableEq α] (T : Finset (LoopyMultigraph α))
     (E E' : T) : graphOfGraphs T E E' = graphOfGraphs T E' E := by
   classical
@@ -194,12 +194,15 @@ the distribution of the chain converges to it. -/
 theorem existsUnique_isStationary {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
     {P : Matrix S S ℝ} (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible)
     (haper : Aperiodic P) :
-    ∃! π : S → ℝ, ((∀ s, 0 ≤ π s) ∧ ∑ s, π s = 1 ∧ Matrix.vecMul π P = π) ∧
+    ∃ π : S → ℝ,
+      (∀ ρ : S → ℝ, ((∀ s, 0 ≤ ρ s) ∧ ∑ s, ρ s = 1 ∧ Matrix.vecMul ρ P = ρ) ↔ ρ = π) ∧
       ∀ s t, Filter.Tendsto (fun N : ℕ => (P ^ N) s t) Filter.atTop (nhds (π t)) := by
   obtain ⟨π, hπ⟩ := MarkovChain.exists_isStationary hP
-  refine ⟨π, ⟨hπ, fun s t => MarkovChain.tendsto_pow_apply hP
-    (isPrimitive_of_aperiodic (Matrix.mem_rowStochastic_iff_sum.1 hP).1 hirr haper) hπ s t⟩, ?_⟩
-  exact fun π' hπ' => MarkovChain.IsStationary.eq_of_isIrreducible hirr hπ'.1 hπ
+  refine ⟨π, fun ρ => ⟨fun h => MarkovChain.IsStationary.eq_of_isIrreducible hirr h hπ, ?_⟩,
+    fun s t => MarkovChain.tendsto_pow_apply hP
+      (isPrimitive_of_aperiodic (Matrix.mem_rowStochastic_iff_sum.1 hP).1 hirr haper) hπ s t⟩
+  rintro rfl
+  exact hπ
 
 /-- **Section 2.1** (`three_conditions`). A Markov chain with a doubly stochastic transition matrix
 that is irreducible and aperiodic has the uniform distribution as its unique stationary

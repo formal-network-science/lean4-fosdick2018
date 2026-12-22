@@ -16,5 +16,5 @@ Proceedings of the Winter Simulation Conference (2011), 3353-3364 (its [lamar201
   graphs. These arcs, as entries of a 0-1 matrix whose rows are the tails and whose columns are the heads, contain a
   closed walk that goes from rows to columns by arcs of the first graph and from columns to rows by arcs of the second.
   Three consecutive arcs of the walk and the entry that completes their rectangle give a shorter closed walk, or a
-  switching that brings the graphs closer, unless this entry is on the diagonal. When it always is, the walk consists of
-  a directed triangle of the first graph and of its reversal in the second. The sources were not consulted.
+  switching that brings the graphs closer, unless this entry is on the diagonal. When it always is, the walk closes
+  after six steps, and these six are a directed triangle of the first graph and its reversal in the second. The sources were not consulted.

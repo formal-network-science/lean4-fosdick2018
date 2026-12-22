@@ -234,8 +234,7 @@ theorem lemma2_10 (k : V → ℕ) :
 
 /-- **Lemma 2.11** (`stub_simple_connected`). The graph of stub-labeled simple graphs is a strongly
 connected graph (Berge 1962, Eggleton and Holton 1981, Taylor 1981, and others). The paper gives no
-proof. The switchings of the vertex-labeled graphs are those of
-`External.Taylor1981.switching_connected`, whose proof exchanges neighbours of a vertex. -/
+proof. -/
 theorem lemma2_11 (k : V → ℕ) :
     StronglyConnected (graphOfGraphs (stubSpace .simple k)) :=
   Fosdick2018.lemma2_11 k
@@ -383,9 +382,7 @@ theorem loop_swaps_not_constant :
 
 /-- **Section 2.4, footnote** (`single_loops_connected`). The space of the graphs that may have
 multiedges and at most one self-loop at each vertex is connected under double edge swaps, for every
-degree sequence (Nishimura 2017, arXiv:1704.01951). The proof extends the argument of Lemmas 2.4 and
-2.10 to this space: each swap brings one graph closer to the other, and Nishimura's removes pairs of
-self-loops instead. -/
+degree sequence (Nishimura 2017, arXiv:1704.01951). -/
 theorem swapsWithin_singleLoops (k : V → ℕ) :
     let S := {G ∈ vertexSpace .loopyMultigraph k | ∀ i, weight G i i ≤ 1}
     ∀ G ∈ S, ∀ H ∈ S, SwapsWithin S G H :=
@@ -461,8 +458,8 @@ theorem isUniformSampler_loopy (hgraph : (vertexSpace .simple k).Nonempty)
 
 /-- **Section 3.2** (`triangle_loop_vertex`). Algorithm 2, modified to make a triangle-loop swap
 occasionally, samples uniformly from the vertex-labeled loopy graphs, for every degree sequence. In
-the source (Nishimura 2018, arXiv:1701.04888, Algorithm 2) the acceptance factor `1/2` of a swap with
-a self-loop, which vertex-labeled graphs need, has the condition of the stub-labeled ones. -/
+the source (Nishimura 2018, arXiv:1701.04888, Algorithm 2) the acceptance factor `1/2` of a swap
+with a self-loop, which vertex-labeled graphs need, has the condition of the stub-labeled ones. -/
 theorem isUniformSampler_triangleLoop_vertex {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1)
     (hne : (vertexSpace .loopy k).Nonempty) :
     IsUniformSampler ((1 - ε) • algorithm2 (vertexSpace .loopy k) +
@@ -471,9 +468,9 @@ theorem isUniformSampler_triangleLoop_vertex {ε : ℝ} (h0 : 0 < ε) (h1 : ε <
 
 /-- **Section 3.2** (`triangle_loop_stub`). Algorithm 1, modified to make a triangle-loop swap
 occasionally, samples uniformly from the stub-labeled loopy graphs, for every degree sequence. Three
-self-loops become one of eight stub-labeled triangles, and a triangle becomes them in one way, so a
-triangle-loop swap is accepted with probability `1/8` here; the source (Nishimura 2018,
-arXiv:1701.04888, Algorithm 2) has no such factor. -/
+self-loops become one of eight stub-labeled triangles, and a triangle becomes them in one way, so
+the swap of a triangle into three self-loops is accepted with probability `1/8` here; the source
+(Nishimura 2018, arXiv:1701.04888, Algorithm 2) has no such factor. -/
 theorem isUniformSampler_triangleLoop_stub {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1)
     (hne : (stubSpace .loopy k).Nonempty) :
     IsUniformSampler ((1 - ε) • algorithm1 (stubSpace .loopy k) +
@@ -481,8 +478,8 @@ theorem isUniformSampler_triangleLoop_stub {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1
   Fosdick2018.isUniformSampler_triangleLoop_stub h0 h1 hne
 
 /-- **Section 3.2** (`connected_connected`). Double edge swaps can rewire any connected graph to any
-other with the same degree sequence, through connected graphs of the same kind: simple graphs
-(Taylor 1981), multigraphs or loopy multigraphs. It fails for loopy graphs without multiedges
+other with the same degree sequence, through connected graphs of the same kind (Taylor 1981, for
+simple graphs, multigraphs and pseudographs). It fails for loopy graphs without multiedges
 (`connected_loopy_disconnected`). -/
 theorem connectedSpace_connected {κ : Kind}
     (hκ : κ = .loopyMultigraph ∨ κ = .multigraph ∨ κ = .simple) (k : V → ℕ) :
@@ -493,7 +490,8 @@ theorem connectedSpace_connected {κ : Kind}
 /-- **Section 3.2** (`connected_loopy_disconnected`). For connected loopy graphs without multiedges
 the space is not connected for some degree sequences, whether stub- or vertex-labeled: with the
 degrees `{3,3,1,1}` it has two graphs, and no double edge swap transforms one into the other. The
-paper says that double edge swaps can rewire "any connected graph" to any other. -/
+paper says that double edge swaps can rewire "any connected graph" to any other; the theorem that it
+cites, like Theorems 2.12 and 2.17, does not include this kind of graphs. -/
 theorem connected_loopy_disconnected :
     ¬ StronglyConnected
         (graphOfGraphs (stubLabeled ![3, 3, 1, 1] (connectedSpace .loopy ![3, 3, 1, 1]))) ∧
@@ -574,7 +572,9 @@ theorem nonsimple_more_common (hk : (vertexSpace .loopyMultigraph k).Nonempty) :
 vastly more common among the vertex-labeled than among the stub-labeled graphs: whatever the bound
 `B`, for every large even `n` the odds of a graph with self-loops or multiedges against a simple
 graph, under the degree sequence `{n, 1, …, 1}`, are at least `B` times as large in the uniform
-distribution over the vertex-labeled graphs as in the one over the stub-labeled graphs. -/
+distribution over the vertex-labeled graphs as in the one over the stub-labeled graphs. The
+comparison is of the odds: for these degree sequences the proportion of the graphs with self-loops
+or multiedges tends to one in both spaces. -/
 theorem nonsimple_vastly_more_common (B : ℕ) :
     ∃ N, ∀ n ≥ N, Even n → 0 < #(vertexSpace .simple (starDegrees n)) ∧
       B * ((#{E ∈ stubSpace .loopyMultigraph (starDegrees n) |
@@ -642,8 +642,7 @@ theorem stubExpectation_adjacency (heven : Even (∑ i, k i)) (i j : V) :
 /-- **Section 5.3** (`simple_expectation`). For bounded degree sequences the expected number of
 edges between two vertices in the space of simple graphs is asymptotically `k_i k_j / 2M`: the
 difference is at most a constant, which depends only on the largest degree, divided by `M²`. The
-paper cites Newman 2010; the proof here counts the switchings between the simple graphs with the
-edge `(i,j)` and those without it. -/
+paper cites Newman 2010. -/
 theorem mean_weight_simple (Δ : ℕ) :
     ∃ C : ℝ, ∀ (n : ℕ) (k : Fin n → ℕ), (∀ i, k i ≤ Δ) → (vertexSpace .simple k).Nonempty →
       ∀ i j, i ≠ j →

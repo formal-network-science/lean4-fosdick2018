@@ -48,8 +48,8 @@ theorem swapsWithin_connected_simple {G H : LoopyMultigraph V} (hG : G ∈ conne
     rw [hs.degree_eq, SwapsWithin.degree_eq ih, hG1.1]
 
 /-- **Section 3.2** (`connected_connected`). Double edge swaps can rewire any connected graph to any
-other with the same degree sequence, through connected graphs of the same kind: simple graphs
-(Taylor 1981), multigraphs or loopy multigraphs. It fails for loopy graphs without multiedges
+other with the same degree sequence, through connected graphs of the same kind (Taylor 1981, for
+simple graphs, multigraphs and pseudographs). It fails for loopy graphs without multiedges
 (`connected_loopy_disconnected`). -/
 theorem connectedSpace_connected {κ : Kind}
     (hκ : κ = .loopyMultigraph ∨ κ = .multigraph ∨ κ = .simple) (k : V → ℕ) :
@@ -73,7 +73,8 @@ theorem connectedSpace_loopy_eq : connectedSpace .loopy ![3, 3, 1, 1] =
 /-- **Section 3.2** (`connected_loopy_disconnected`). For connected loopy graphs without multiedges
 the space is not connected for some degree sequences, whether stub- or vertex-labeled: with the
 degrees `{3,3,1,1}` it has two graphs, and no double edge swap transforms one into the other. The
-paper says that double edge swaps can rewire "any connected graph" to any other. -/
+paper says that double edge swaps can rewire "any connected graph" to any other; the theorem that it
+cites, like Theorems 2.12 and 2.17, does not include this kind of graphs. -/
 theorem connected_loopy_disconnected :
     ¬ StronglyConnected
         (graphOfGraphs (stubLabeled ![3, 3, 1, 1] (connectedSpace .loopy ![3, 3, 1, 1]))) ∧

@@ -6,15 +6,16 @@ public import Fosdick2018.Section2.Connected
 /-! # Section 3.2: double edge swaps connect the connected multigraphs
 
 The paper asserts that any connected graph can be rewired to any other, and cites Taylor 1981 and
-Bienstock and Günlük 1994. For simple graphs this is `External/Taylor1981/Connected.lean`. The
-argument here, for the graphs that may have multiedges, grows a set `F` of edges that both graphs
-have, and that connects a set `A` of vertices with a root. As long as `A` is not the set of all the vertices, an edge `(u,v)` of the second graph leaves
-`A`, and a double edge swap of an edge `(u,x)` and an edge `(v,y)` outside of `F` creates it in the
-first graph; for the right `(u,v)` and `y` the graph stays connected (`con_extend`). When the swap
-would create a self-loop, `x = y`, and self-loops are not allowed, an edge `(p,q)` away from `x`
-takes the self-loop apart (`con_detour`). When `F` connects all the vertices, every graph that
-contains `F` is connected, and the swaps of Lemmas 2.4 and 2.10 on the other edges transform the
-first graph into the second. -/
+Bienstock and Günlük 1994. Taylor's theorem is for simple graphs, multigraphs and pseudographs. For
+simple graphs it is `External/Taylor1981/Connected.lean`; for the graphs that may have multiedges it
+is proved here, by an argument of this formalization. The argument grows a set `F` of edges that
+both graphs have, and that connects a set `A` of vertices with a root. As long as `A` is not the set
+of all the vertices, an edge `(u,v)` of the second graph leaves `A`, and a double edge swap of an
+edge `(u,x)` and an edge `(v,y)` outside of `F` creates it in the first graph; for the right `(u,v)`
+and `y` the graph stays connected (`con_extend`). When the swap would create a self-loop, `x = y`,
+and self-loops are not allowed, two swaps with an edge `(p,q)` away from `x` avoid the self-loop
+(`con_detour`). When `F` connects all the vertices, every graph that contains `F` is connected, and
+the swaps of Lemmas 2.4 and 2.10 on the other edges transform the first graph into the second. -/
 
 @[expose] public section
 

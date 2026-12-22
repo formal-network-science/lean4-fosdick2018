@@ -39,9 +39,9 @@ theorem ncard_isSwap_unlabel {E : LoopyMultigraph (Stub k)} (hE : ∀ s, degree 
 
 omit [Fintype V] in
 /-- **Figure 5** (`EdgeSwapCounts`), the labels of the arrows. For all positions of the vertices
-`u`, `v`, `x` and `y`, equal or not, `swapsTo G u v x y` counts the double edge swaps with the effect
-of `(u,v), (x,y) ⇝ (u,x), (v,y)` of a stub-labeled graph `E` that corresponds to `G`. This includes
-the arrows from a graph to itself, whose swaps do not change `G`. -/
+`u`, `v`, `x` and `y`, equal or not, `swapsTo G u v x y` counts the double edge swaps with the
+effect of `(u,v), (x,y) ⇝ (u,x), (v,y)` of a stub-labeled graph `E` that corresponds to `G`. This
+includes the arrows from a graph to itself, whose swaps do not change `G`. -/
 theorem ncard_swaps_at {E : LoopyMultigraph (Stub k)} (hE : ∀ s, degree E s = 1) (u v x y : V) :
     {F | ∃ a b c d : Stub k, a.1 = u ∧ b.1 = v ∧ c.1 = x ∧ d.1 = y ∧ {s(a, b), s(c, d)} ≤ E ∧
       F = swap E a b c d}.ncard = swapsTo (unlabel E) u v x y := by
