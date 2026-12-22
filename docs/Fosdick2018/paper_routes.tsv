@@ -1,0 +1,156 @@
+# label	environment	proved	cited statements
+# The routes of the proofs of B. K. Fosdick, D. B. Larremore, J. Nishimura and J. Ugander, Configuring
+# Random Graph Models with Fixed Degree Sequences (2018). The labels stub_*, vertex_*, alg_*, r_deg,
+# q_* and p_simple are those of the TeX source; the other labels name claims that the paper makes
+# without a number, and their rows are written by hand. "proved" is 1 when the paper derives the
+# claim, 0 when it states it without an argument or takes it from another work. "cited" lists the
+# earlier results that the paper names, or visibly uses, in the derivation.
+# Section 1.
+simple_iff	claim	0	
+adjacency_bijection	claim	0	
+stub_isomorphism	definition	0	
+stub_not_bijection	claim	0	
+spaces_nested	figure	0	
+fig1_vertex	figure	0	
+fig1_vertex_count	figure	0	
+fig1_stub_count	figure	0	
+fig1_classes	figure	0	
+fig2	figure	0	
+more_common	claim	0	
+loops_not_more_common	claim	0	
+multiedges_not_more_common	claim	0	
+matching_uniform	claim	0	
+matching_even	claim	0	
+stub_matching	claim	0	
+matching_degrees	claim	0	
+nonsimple_small	claim	0	
+nonsimple_not_small	claim	0	
+crossing	claim	0	
+# Section 2.1.
+swap_creates_loop	claim	0	
+swap_creates_multiedge	claim	0	
+condition_regular	claim	0	
+condition_connected	claim	0	
+condition_aperiodic	claim	0	
+three_conditions	claim	0	
+# Section 2.2. stub_swaps_count, stub_permute, stub_lift and stub_single_edge are steps of the proofs.
+stub_loopy_graph_of_graphs	definition	0	
+stub_swaps_count	step	1	
+stub_multi_regular	lemma	1	stub_swaps_count
+stub_permute	step	1	
+stub_lift	step	1	stub_permute
+stub_multi_connected	lemma	1	stub_lift
+stub_single_edge	step	1	
+stub_multi_aperiodic	lemma	1	stub_single_edge
+stub_MCMC	theorem	1	stub_multi_aperiodic,stub_multi_connected,stub_multi_regular,three_conditions
+# Section 2.3.
+stub_graph_of_graphs	definition	0	
+stub_graph_of_graphs_loop	definition	0	
+loop_swaps	footnote	0	
+loop_swaps_simple	footnote	0	
+loop_swaps_not_constant	footnote	0	
+ignore_loops_simple	footnote	0	
+ignore_loops	footnote	0	
+stub_regular_any	claim	1	stub_regular
+stub_aperiodic_any	claim	1	stub_aperiodic
+stub_MCMC_any	claim	1	stub_regular_any,stub_aperiodic_any,three_conditions
+stub_regular	lemma	1	stub_multi_regular
+stub_aperiodic	lemma	1	stub_multi_aperiodic
+stub_multi_noloops_connected	lemma	1	stub_multi_connected
+stub_simple_connected	lemma	0	
+stub_MCMC_all	theorem	1	stub_aperiodic,stub_multi_noloops_connected,stub_regular,stub_simple_connected,three_conditions
+alg_stub	algorithm	0	
+# Section 2.4. The proof of vertex_conn names the stub-labeled graphs of graphs whose strong
+# connectivity it uses, and not their lemmas: the citations are added by hand.
+vertex_conn_any	claim	1	
+vertex_conn	lemma	1	stub_multi_connected,stub_multi_noloops_connected,stub_simple_connected
+single_loops_connected	footnote	0	
+single_edges_disconnected	footnote	0	
+vertex_aperiodic_any	claim	1	stub_aperiodic_any
+vertex_aperiodic_s	lemma	1	stub_aperiodic,stub_multi_aperiodic
+vertex_example_space	figure	0	
+vertex_example	figure	0	
+vertex_example_stationary	claim	0	
+vertex_example_not_regular	figure	0	
+vertex_example_b	figure	0	
+vertex_walk	claim	0	
+swap_table_count	step	1	
+swap_table	step	1	
+alg_vertex_basic	claim	1	swap_table_count,swap_table
+vertex_regular_any	claim	1	alg_vertex_basic
+vertex_regular_s	lemma	1	alg_vertex_basic
+vertex_MCMC_any	claim	1	vertex_regular_any,vertex_aperiodic_any,three_conditions
+vertex_MCMC_all	theorem	1	vertex_aperiodic_s,vertex_conn,vertex_regular_s,three_conditions
+EdgeSwapCases	figure	0	
+accept3_eq	claim	0	
+alg_vertex_complex_apply	claim	0	
+alg_vertex_complex_any	claim	0	
+alg_vertex_complex	claim	0	
+# Section 2.5.
+diameter_le	claim	1	
+diameter_eq	claim	0	
+# Section 3.
+rejection_uniform	claim	0	
+rejection_star	claim	0	
+rejection_exponential	claim	0	
+havel_hakimi	claim	0	
+loopy_two_two_two	claim	0	
+loopy_two_two_two_multiedge	claim	1	loopy_two_two_two
+loopy_connected	claim	0	
+loopy_exceptions	claim	0	
+loopy_disconnected_zero	claim	0	
+triangle_loop_connected	claim	0	
+triangle_loop_vertex	claim	0	
+triangle_loop_stub	claim	0	
+connected_connected	claim	0	
+connected_sampler	claim	0	
+flipper_connectivity	claim	0	
+flipper_degree	claim	0	
+flipper_no_loops	claim	0	
+flipper_not_connected	claim	0	
+flipper_not_uniform	claim	0	
+directed_sums	claim	0	
+directed_triangle	claim	0	
+weighted_swap	claim	0	
+chung_lu	claim	0	
+erased_simple	claim	0	
+erased_degrees	claim	0	
+erased_deletions	claim	0	
+degree_matrix	footnote	0	
+degree_matrix_zero	footnote	0	
+degree_one	claim	0	
+triangles_disconnected	claim	0	
+# Section 4.
+stub_arrangements	claim	0	
+identical_configurations	claim	0	
+card_stub	claim	0	
+q_loopy_multi	equation	1	stub_arrangements,identical_configurations
+q_simple	equation	1	q_loopy_multi
+q_loopy	equation	1	q_loopy_multi
+q_multi	equation	1	q_loopy_multi
+only_simple	claim	0	
+only_simple_spaces	claim	0	
+simple_equivalent	claim	1	q_simple
+simple_assign_labels	claim	1	q_simple
+reweighting	claim	0	
+conversion_enormous	claim	0	
+p_simple	claim	0	
+p_simple_degrees	claim	0	
+# Section 5.
+r_deg	equation	0	
+r_range	claim	0	
+clique_edges	claim	0	
+loopy_algorithms	footnote	0	
+r_zero	claim	0	
+r_sign	claim	0	
+expected_edges	claim	0	
+expected_edges_error	claim	0	
+chung_lu_edge	footnote	0	
+q_newman	equation	0	
+q_ckk	equation	0	
+q_ckk_const	claim	0	
+class_sums	claim	0	
+expected_edges_generic	claim	0	
+expected_edges_generic_stub	claim	0	
+expected_edges_generic_diag	claim	0	
+simple_expectation	claim	0	
