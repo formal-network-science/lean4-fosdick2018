@@ -19,6 +19,13 @@ degree sequence. -/
 theorem havelHakimi (k : V → ℕ) :
     ((vertexSpace .simple k).Nonempty ↔ ∃ G, External.Havel1955.Run k G) ∧
       ∀ G, External.Havel1955.Run k G → ofSimpleGraph G ∈ vertexSpace .simple k := by
-  sorry
+  have hmem : ∀ G, External.Havel1955.Run k G → ofSimpleGraph G ∈ vertexSpace .simple k :=
+    fun G hG => mem_vertexSpace.2
+      ⟨fun i => by rw [degree_ofSimpleGraph, hG.card_neighborSet], allows_ofSimpleGraph G⟩
+  refine ⟨⟨?_, fun ⟨G, hG⟩ => ⟨_, hmem G hG⟩⟩, hmem⟩
+  rintro ⟨G, hG⟩
+  obtain ⟨hdeg, hsimple⟩ := mem_vertexSpace.1 hG
+  obtain ⟨H, rfl⟩ := exists_ofSimpleGraph hsimple
+  exact External.Havel1955.Graphical.exists_run ⟨H, fun i => by rw [← degree_ofSimpleGraph, hdeg]⟩
 
 end Fosdick2018
