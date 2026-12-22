@@ -220,7 +220,7 @@ noncomputable def algorithm1 (T : Finset (LoopyMultigraph α)) : Matrix T T ℝ 
 /-- The probability `P` with which Algorithm 2 makes the swap of the edges `(u,v)` and `(x,y)`. -/
 noncomputable def accept2 (G : LoopyMultigraph α) (u v x y : α) : ℝ :=
   (if s(u, v) = s(x, y) then 2 / (weight G u v * (weight G u v - 1))
-    else 1 / (weight G u v * weight G x y)) * if u = v ∨ x = y then 1 / 2 else 1
+    else 1 / (weight G u v * weight G x y) : ℝ) * if u = v ∨ x = y then 1 / 2 else 1
 
 /-- Algorithm 2, vertex-labeled MCMC. -/
 noncomputable def algorithm2 (S : Finset (LoopyMultigraph α)) : Matrix S S ℝ :=

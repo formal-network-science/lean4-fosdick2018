@@ -151,4 +151,80 @@ theorem swapChain_mem_rowStochastic {T : Finset (LoopyMultigraph α)}
     · simp only [swapChain_of_card_lt (show G.1.card < 2 by omega)]
       simp
 
+/-- When each transition between two distinct graphs has the probability of the reciprocal one, the
+transition matrix is doubly stochastic. -/
+theorem swapChain_mem_doublyStochastic {T : Finset (LoopyMultigraph α)}
+    {accept : LoopyMultigraph α → α → α → α → α → ℝ} (ha : IsSwapFunction accept)
+    (h0 : ∀ G ∈ T, ∀ u v x y, {s(u, v), s(x, y)} ≤ G → 0 ≤ accept G u v x y)
+    (h1 : ∀ G ∈ T, ∀ u v x y, {s(u, v), s(x, y)} ≤ G → accept G u v x y ≤ 1)
+    (hsymm : ∀ G ∈ T, ∀ u v x y, {s(u, v), s(x, y)} ≤ G → swap G u v x y ≠ G →
+      accept (swap G u v x y) u x v y * swapsTo (swap G u v x y) u x v y =
+        accept G u v x y * swapsTo G u v x y) :
+    swapChain T accept ∈ doublyStochastic ℝ T := by
+  have hrow := Matrix.mem_rowStochastic_iff_sum.1 (swapChain_mem_rowStochastic h0 h1)
+  have hs : ∀ G G' : T, swapChain T accept G G' = swapChain T accept G' G := by
+    intro G G'
+    by_cases hne : G = G'
+    · rw [hne]
+    by_cases h : IsSwap (G : LoopyMultigraph α) G'
+    · obtain ⟨u, v, x, y, hle, heq⟩ := h
+      have hback := swap_swap hle
+      have hG : swap G.1 u v x y ≠ G := fun h1 => hne (Subtype.ext (heq.trans h1).symm)
+      rw [swapChain_apply_of_ne ha hne hle heq,
+        swapChain_apply_of_ne ha (Ne.symm hne) (heq ▸ hback.1) (by rw [heq, hback.2]), heq,
+        hsymm G G.2 u v x y hle hG, card_swap hle]
+    · rw [swapChain_apply_eq_zero hne h,
+        swapChain_apply_eq_zero (Ne.symm hne) fun h' => h h'.symm]
+  refine mem_doublyStochastic_iff_sum.2 ⟨hrow.1, hrow.2, fun G => ?_⟩
+  rw [← hrow.2 G]
+  exact Finset.sum_congr rfl fun G' _ => hs G' G
+
+/-- A transition that is possible when every swap within the space is made is also possible when the
+swaps to other graphs are made with positive probabilities. -/
+theorem swapChain_pos {T : Finset (LoopyMultigraph α)}
+    {accept : LoopyMultigraph α → α → α → α → α → ℝ}
+    (h0 : ∀ G ∈ T, ∀ u v x y, {s(u, v), s(x, y)} ≤ G → 0 ≤ accept G u v x y)
+    (h1 : ∀ G ∈ T, ∀ u v x y, {s(u, v), s(x, y)} ≤ G → accept G u v x y ≤ 1)
+    (hpos : ∀ G ∈ T, ∀ u v x y, {s(u, v), s(x, y)} ≤ G → swap G u v x y ≠ G →
+      0 < accept G u v x y) {G G' : T} (h : 0 < algorithm1 T G G') :
+    0 < swapChain T accept G G' := by
+  rw [algorithm1] at h
+  by_cases hc : 2 ≤ G.1.card
+  · have h2 : (2 : ℝ) ≤ G.1.card := by exact_mod_cast hc
+    have hM : (0 : ℝ) < 4 * (G.1.card * (G.1.card - 1)) :=
+      mul_pos (by norm_num) (mul_pos (by linarith) (by linarith))
+    rw [swapChain_eq_sum hc] at h ⊢
+    refine div_pos ?_ hM
+    have hstep : ∀ r ∈ swapQuads G.1, 0 ≤ swapStep T accept G G' r := by
+      intro r hr
+      have h3 := h0 G G.2 _ _ _ _ (mem_swapQuads.1 hr)
+      have h4 := sub_nonneg.2 (h1 G G.2 _ _ _ _ (mem_swapQuads.1 hr))
+      rw [swapStep]
+      split_ifs <;> simp [h3, h4]
+    obtain ⟨r, hr, hr0⟩ : ∃ r ∈ swapQuads G.1, 0 < swapStep T (fun _ _ _ _ _ => 1) G G' r := by
+      by_contra hcon
+      push Not at hcon
+      refine absurd h (not_lt.2 (div_nonpos_of_nonpos_of_nonneg ?_ hM.le))
+      refine (Multiset.sum_le_card_nsmul _ 0 fun a ha => ?_).trans_eq (smul_zero _)
+      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 ha
+      exact hcon r hr
+    refine lt_of_lt_of_le ?_ (Multiset.single_le_sum (fun a ha => ?_) _
+      (Multiset.mem_map_of_mem _ hr))
+    · have h3 := hpos G G.2 _ _ _ _ (mem_swapQuads.1 hr)
+      rw [swapStep] at hr0 ⊢
+      by_cases hT : swap G.1 r.1.1 r.1.2 r.2.1 r.2.2 ∈ T
+      · rw [ite_eq_left hT] at hr0 ⊢
+        by_cases heq : swap G.1 r.1.1 r.1.2 r.2.1 r.2.2 = (G' : LoopyMultigraph α)
+        · by_cases hG : G = G'
+          · rw [ite_eq_left heq, ite_eq_left hG]; linarith
+          · rw [ite_eq_left heq, ite_eq_right hG, mul_one, mul_zero, add_zero]
+            exact h3 fun h4 => hG (Subtype.ext (h4.symm.trans heq))
+        · simp [heq] at hr0
+      · rw [ite_eq_right hT] at hr0 ⊢
+        exact hr0
+    · obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 ha
+      exact hstep r hr
+  · rw [swapChain_of_card_lt (by omega)] at h ⊢
+    exact h
+
 end Fosdick2018

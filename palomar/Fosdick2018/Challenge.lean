@@ -235,7 +235,7 @@ noncomputable def algorithm1 (T : Finset (LoopyMultigraph α)) : Matrix T T ℝ 
 /-- The probability `P` with which Algorithm 2 makes the swap of the edges `(u,v)` and `(x,y)`. -/
 noncomputable def accept2 (G : LoopyMultigraph α) (u v x y : α) : ℝ :=
   (if s(u, v) = s(x, y) then 2 / (weight G u v * (weight G u v - 1))
-    else 1 / (weight G u v * weight G x y)) * if u = v ∨ x = y then 1 / 2 else 1
+    else 1 / (weight G u v * weight G x y) : ℝ) * if u = v ∨ x = y then 1 / 2 else 1
 
 /-- Algorithm 2, vertex-labeled MCMC. -/
 noncomputable def algorithm2 (S : Finset (LoopyMultigraph α)) : Matrix S S ℝ :=
@@ -382,6 +382,7 @@ theorem degree_eq_sum_weight (G : LoopyMultigraph V) (i : V) :
     degree G i = ∑ j, weight G i j + weight G i i := by
   sorry
 
+omit [Fintype V] in
 /-- **Definition 1.3** (`stub_isomorphism`). Two stub-labeled graphs result in the same
 vertex-labeled graph upon removal of the stub labels if and only if they are represented by the same
 adjacency matrix. -/
@@ -623,6 +624,7 @@ theorem randomWalk_vertexGraphOfGraphs {S : Finset (LoopyMultigraph V)}
     randomWalk (vertexGraphOfGraphs k S) = algorithm1 S := by
   sorry
 
+omit [Fintype V] in
 /-- **Lemma 2.16, table** (`swap_table_count`). Of the double edge swaps of a stub-labeled graph `E`
 that corresponds to `G`, the number that lead to a stub-labeled graph corresponding to
 `G' = swap G u v x y`, when `G' ≠ G`. -/
@@ -633,6 +635,7 @@ theorem ncard_isSwap_unlabel {E : LoopyMultigraph (Stub k)} (hE : ∀ s, degree 
       swapsTo (unlabel E) u v x y := by
   sorry
 
+omit [Fintype V] in
 /-- **Lemma 2.16, table** (`swap_table`). For every swap, the number of possible stub-labeled swaps
 times the probability with which Algorithm 2 performs the swap is
 one. -/
@@ -640,6 +643,7 @@ theorem swapsTo_mul_accept2 {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v),
     swapsTo G u v x y * accept2 G u v x y = 1 := by
   sorry
 
+omit [Fintype V] in
 open Classical in
 /-- **Section 2.4** (`alg_vertex_basic`). Algorithm 2 gives to all the swaps `G → G'`, `G ≠ G'`,
 within any space the probability `1 / (M (M - 1))`. -/
@@ -664,6 +668,7 @@ theorem theorem2_17 {κ : Kind} (hκ : κ = .loopyMultigraph ∨ κ = .multigrap
     (h : (vertexSpace κ k).Nonempty) : IsUniformSampler (algorithm2 (vertexSpace κ k)) := by
   sorry
 
+omit [Fintype V] in
 /-- **Section 2.4** (`vertex_regular_any`). For any space `S` of graphs, Algorithm 2 has a doubly
 stochastic transition matrix. -/
 theorem algorithm2_mem_doublyStochastic (S : Finset (LoopyMultigraph V)) :
@@ -679,6 +684,7 @@ theorem isUniformSampler_algorithm2 {S : Finset (LoopyMultigraph V)}
     IsUniformSampler (algorithm2 S) := by
   sorry
 
+omit [Fintype V] in
 /-- **Supplementary materials** (`alg_vertex_complex_apply`). The probability of a transition `G →
 G'`, `G ≠ G'`, is that of the less frequent of the swap and its reverse. -/
 theorem algorithm3_apply {S : Finset (LoopyMultigraph V)} {G G' : S} (hne : G ≠ G') {u v x y : V}
