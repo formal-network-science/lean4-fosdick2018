@@ -362,7 +362,9 @@ theorem swapsWithin_simple {G H : LoopyMultigraph V}
     rw [hs.degree_eq, SwapsWithin.degree_eq ih, hG1]
 
 /-- **Lemma 2.11** (`stub_simple_connected`). The graph of stub-labeled simple graphs is a strongly
-connected graph (Berge 1962, Eggleton and Holton 1981, Taylor 1981, and others). -/
+connected graph (Berge 1962, Eggleton and Holton 1981, Taylor 1981, and others). The paper gives no
+proof. The switchings of the vertex-labeled graphs are those of
+`External.Taylor1981.switching_connected`, whose proof exchanges neighbours of a vertex. -/
 theorem lemma2_11 (k : V → ℕ) :
     StronglyConnected (graphOfGraphs (stubSpace .simple k)) := by
   refine (stronglyConnected_stubLabeled_iff (vertexSpace_subset _ k)).2 fun G hG H hH => ?_

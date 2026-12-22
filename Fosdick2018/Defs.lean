@@ -242,7 +242,8 @@ noncomputable def accept3 (G : LoopyMultigraph α) (u v x y : α) : ℝ :=
   else 0
 
 /-- The algorithm of the supplementary materials (Algorithm SM1), vertex-labeled MCMC that computes
-the numbers of forward and of reverse swaps. -/
+the numbers of forward and of reverse swaps. A rejected swap ends the step, as in Algorithm 2: the
+printed algorithm has no "continue" after "resample current graph". -/
 noncomputable def algorithm3 (S : Finset (LoopyMultigraph α)) : Matrix S S ℝ :=
   swapChain S accept3
 
@@ -282,9 +283,9 @@ def Joined (G : LoopyMultigraph V) (i j : V) : Prop :=
 def IsConnected (G : LoopyMultigraph V) : Prop := Nonempty V ∧ ∀ i j, Joined G i j
 
 open Classical in
-/-- The space of the connected simple graphs with degree sequence `k`. -/
-noncomputable def connectedSpace (k : V → ℕ) : Finset (LoopyMultigraph V) :=
-  {G ∈ vertexSpace .simple k | IsConnected G}
+/-- The space of the connected graphs of the kind `κ` with degree sequence `k`. -/
+noncomputable def connectedSpace (κ : Kind) (k : V → ℕ) : Finset (LoopyMultigraph V) :=
+  {G ∈ vertexSpace κ k | IsConnected G}
 
 /-- The triangle-loop swap `(u,u), (v,v), (w,w) ⇝ (u,v), (v,w), (w,u)` at three different vertices,
 or its reciprocal. `f` gives the vertex of an edge end: it is the identity for vertex-labeled

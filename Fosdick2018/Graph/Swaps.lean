@@ -192,6 +192,8 @@ theorem swap_eq_swap_iff {G : LoopyMultigraph α} {u v x y u' v' x' y' : α}
 /-! ### How often a swap is chosen -/
 
 omit [DecidableEq α] in
+/-- **Proof of Lemma 2.16** (`loop_pair_rewire`). The two swaps of a pair of edges result in the
+same edges exactly when the pair contains a self-loop. -/
 theorem pair_rewire_iff {u v x y : α} :
     ({s(u, y), s(v, x)} : Multiset (Sym2 α)) = {s(u, x), s(v, y)} ↔ u = v ∨ x = y := by
   rw [pair_eq_pair_iff]
@@ -277,17 +279,14 @@ theorem sum_ite_pair (G : Multiset (Sym2 α)) (a b : Sym2 α) (c : ℕ) :
     simp only [this, Multiset.sum_map_add, sum_map_ite_eq, ite_eq_right hab]
     ring
 
-/-- A swap that changes the graph is chosen `4 * swapsTo G u v x y` times. -/
-theorem card_filter_swapQuads {G : LoopyMultigraph α} {u v x y : α}
-    (h : {s(u, v), s(x, y)} ≤ G) (hne : swap G u v x y ≠ G) :
+/-- The swap `(u,v), (x,y) ⇝ (u,x), (v,y)` is chosen `4 * swapsTo G u v x y` times. -/
+theorem card_filter_swapQuads_rewire (G : LoopyMultigraph α) (u v x y : α) :
     ((swapQuads G).filter fun r =>
-      swap G r.1.1 r.1.2 r.2.1 r.2.2 = swap G u v x y).card = 4 * swapsTo G u v x y := by
-  classical
-  have hr : ∀ r ∈ swapQuads G, (swap G r.1.1 r.1.2 r.2.1 r.2.2 = swap G u v x y ↔
       ({s(r.1.1, r.1.2), s(r.2.1, r.2.2)} : Multiset (Sym2 α)) = {s(u, v), s(x, y)} ∧
-        ({s(r.1.1, r.2.1), s(r.1.2, r.2.2)} : Multiset (Sym2 α)) = {s(u, x), s(v, y)}) :=
-    fun r hr => swap_eq_swap_iff h (mem_swapQuads.1 hr) hne
-  rw [Multiset.filter_congr hr, swapQuads, Multiset.filter_bind, Multiset.card_bind]
+        ({s(r.1.1, r.2.1), s(r.1.2, r.2.2)} : Multiset (Sym2 α)) = {s(u, x), s(v, y)}).card =
+      4 * swapsTo G u v x y := by
+  classical
+  rw [swapQuads, Multiset.filter_bind, Multiset.card_bind]
   have hin : ∀ e₁ e₂ : Sym2 α, ((orientations e₁ ×ˢ orientations e₂).filter fun r =>
       ({s(r.1.1, r.1.2), s(r.2.1, r.2.2)} : Multiset (Sym2 α)) = {s(u, v), s(x, y)} ∧
         ({s(r.1.1, r.2.1), s(r.1.2, r.2.2)} : Multiset (Sym2 α)) = {s(u, x), s(v, y)}).card =
@@ -316,6 +315,16 @@ theorem card_filter_swapQuads {G : LoopyMultigraph α} {u v x y : α}
     split_ifs <;> linarith
   · rw [ite_eq_right hs, ite_eq_right hs]
     split_ifs <;> ring
+
+/-- A swap that changes the graph is chosen `4 * swapsTo G u v x y` times. -/
+theorem card_filter_swapQuads {G : LoopyMultigraph α} {u v x y : α}
+    (h : {s(u, v), s(x, y)} ≤ G) (hne : swap G u v x y ≠ G) :
+    ((swapQuads G).filter fun r =>
+      swap G r.1.1 r.1.2 r.2.1 r.2.2 = swap G u v x y).card = 4 * swapsTo G u v x y := by
+  classical
+  rw [← card_filter_swapQuads_rewire]
+  exact congrArg _ (Multiset.filter_congr
+    fun r hr => swap_eq_swap_iff h (mem_swapQuads.1 hr) hne)
 
 /-! ### Swaps of stub-labeled graphs -/
 

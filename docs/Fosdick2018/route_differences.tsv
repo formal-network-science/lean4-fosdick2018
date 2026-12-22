@@ -10,6 +10,10 @@
 *	+condition_connected	one of the three conditions of Section 2.1, for a random walk
 *	+condition_aperiodic	one of the three conditions of Section 2.1, for a random walk
 *	+regular_connected_aperiodic	the three conditions of Section 2.1 together, which the proofs of the theorems verify one by one
+*	+swap_degrees	a double edge swap preserves the degrees, which the paper says when it defines the swap
+*	+reciprocal_swap	a double edge swap is undone by its reciprocal, which the paper says before Lemma 2.3
+*	+reciprocated	the same fact for the edges of the graph of graphs
+*	+loop_pair_rewire	the two swaps of a pair of edges coincide exactly for a self-loop, a step of the count of the swaps
 # Lemmas proved for every subspace, as the paper observes after Lemma 2.9 and Lemma 2.16.
 stub_multi_regular	+stub_regular_any	the argument of the paper, made once for every subspace; the lemma is the case of the whole space
 stub_multi_aperiodic	+stub_aperiodic_any	the argument of the paper, made once for every subspace; the lemma is the case of the whole space
@@ -21,6 +25,7 @@ stub_aperiodic	-stub_multi_aperiodic	the cycles of length two and three of Lemma
 stub_aperiodic	+stub_aperiodic_any	the argument of the paper, made once for every subspace
 stub_multi_noloops_connected	-stub_multi_connected	the paper adjusts the argument of Lemma 2.4, not its statement: the lemmas on one swap that brings two graphs closer are used by both
 vertex_conn	+vertex_conn_any	the argument of the paper, made once for every subspace
+vertex_aperiodic_any	-stub_aperiodic_any	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the self-loops and cycles of those proofs are a lemma of their own (exists_cycles), which both use
 vertex_aperiodic_s	-stub_aperiodic	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the general claim holds them
 vertex_aperiodic_s	-stub_multi_aperiodic	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the general claim holds them
 vertex_aperiodic_s	+vertex_aperiodic_any	the argument of the paper, made once for every subspace
@@ -31,3 +36,19 @@ vertex_MCMC_any	+vertex_walk	the steps of the graph of graphs are those of the c
 vertex_MCMC_all	+vertex_walk	the steps of the graph of graphs are those of the chain without the acceptance probabilities, whose connectivity and aperiodicity the chain inherits; the paper leaves this implicit
 loopy_two_two_two_multiedge	+vertex_conn_any	the example is disconnected for both labelings, and the second case follows from the first
 q_simple	+simple_iff	the weights of a simple graph are 0 or 1, off the diagonal
+q_simple	+q_loopy_multi	the count of the paper, with its factors for the identical configurations, is made once for a loopy multigraph; the factors are one for a simple graph
+q_loopy	+q_loopy_multi	the count of the paper, made once for a loopy multigraph
+q_loopy	-q_simple	the paper divides equation (1) by the number of identical configurations; the count for a loopy multigraph does both steps
+q_multi	+q_loopy_multi	the count of the paper, made once for a loopy multigraph
+q_multi	-q_simple	the paper divides equation (1) by the number of identical configurations; the count for a loopy multigraph does both steps
+q_loopy_multi	-q_simple	the paper divides equation (1) by the number of identical configurations; the count for a loopy multigraph does both steps
+connected_sampler	-stub_MCMC_all	the paper applies the algorithms to another space: the versions of the theorems for any connected subspace are used
+connected_sampler	-vertex_MCMC_all	the paper applies the algorithms to another space: the versions of the theorems for any connected subspace are used
+connected_sampler	+stub_MCMC_any	the paper applies the algorithms to another space: the version of Theorem 2.12 for any connected subspace
+connected_sampler	+vertex_MCMC_any	the paper applies the algorithms to another space: the version of Theorem 2.17 for any connected subspace
+connected_sampler	+alg_vertex_complex_any	the paper applies the algorithms to another space: the algorithm of the supplementary materials, for any connected subspace
+loopy_algorithms	-stub_MCMC_all	the paper applies the algorithms to another space: the versions of the theorems for any connected subspace are used
+loopy_algorithms	-vertex_MCMC_all	the paper applies the algorithms to another space: the versions of the theorems for any connected subspace are used
+loopy_algorithms	+stub_MCMC_any	the paper applies the algorithms to another space: the version of Theorem 2.12 for any connected subspace
+loopy_algorithms	+vertex_MCMC_any	the paper applies the algorithms to another space: the version of Theorem 2.17 for any connected subspace
+loopy_algorithms	+alg_vertex_complex_any	the paper applies the algorithms to another space: the algorithm of the supplementary materials, for any connected subspace

@@ -218,11 +218,13 @@ theorem Graphical.tay_exists_isLargest {k : V → ℕ} (h : Graphical k) (v : V)
 the largest degrees, the degrees `k` are graphical if and only if the vertices of `T` have positive
 degrees and the remaining degrees are graphical.
 
-Proof: the exchange argument, for an arbitrary vertex `v` (D. J. Kleitman and D. L. Wang,
-*Algorithms for constructing graphs and digraphs with given valences and factors*, Discrete Math. 6
-(1973), 79-88). Among the simple graphs with the degrees `k`, one in which `v` has the most
-neighbours in `T` has `T` as the set of the neighbours of `v`, and the removal of `v` leaves the
-reduced degrees. Conversely the star at `v` is added to a graph with the reduced degrees. -/
+Proof: Havel's exchange argument (his Theorems 3 and 4), for an arbitrary vertex `v`, as in D. J.
+Kleitman and D. L. Wang, *Algorithms for constructing graphs and digraphs with given valences and
+factors*, Discrete Math. 6 (1973), 79-88. Havel takes a vertex of the smallest degree, and Hakimi
+(Theorem 5) one of the largest. Among the simple graphs with the degrees `k`, one in which `v`
+has the most neighbours in `T` has `T` as the set of the neighbours of `v`, and the removal of
+`v` leaves the reduced degrees. Conversely the star at `v` is added to a graph with the reduced
+degrees. -/
 theorem graphical_iff_reduce {k : V → ℕ} {v : V} {T : Finset V} (hT : IsLargest k v T) :
     Graphical k ↔ (∀ t ∈ T, 0 < k t) ∧ Graphical (reduce k v T) := by
   constructor

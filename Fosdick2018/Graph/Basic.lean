@@ -51,7 +51,7 @@ theorem degree_sub {P G : LoopyMultigraph V} (h : P ≤ G) (i : V) :
 theorem degree_mono {P G : LoopyMultigraph V} (h : P ≤ G) (i : V) : degree P i ≤ degree G i := by
   rw [← degree_sub h]; exact Nat.le_add_left _ _
 
-/-- A double edge swap preserves the degrees. -/
+/-- The swap `(u,v), (x,y) ⇝ (u,x), (v,y)` preserves the degrees. -/
 theorem degree_swap {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v), s(x, y)} ≤ G) (i : V) :
     degree (swap G u v x y) i = degree G i := by
   rw [swap, degree_add, ← degree_sub h i, degree_pair, degree_pair]
@@ -65,6 +65,7 @@ theorem card_swap {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v), s(x, y)} 
   simp at this ⊢
   omega
 
+/-- **Section 2.1** (`swap_degrees`). A double edge swap preserves the degree sequence. -/
 theorem IsSwap.degree_eq {G H : LoopyMultigraph V} (h : IsSwap G H) (i : V) :
     degree H i = degree G i := by
   obtain ⟨u, v, x, y, h, rfl⟩ := h
@@ -74,7 +75,7 @@ theorem IsSwap.card_eq {G H : LoopyMultigraph V} (h : IsSwap G H) : H.card = G.c
   obtain ⟨u, v, x, y, h, rfl⟩ := h
   exact card_swap h
 
-/-- The reciprocal swap `(u,x), (v,y) ⇝ (u,v), (x,y)` undoes
+/-- **Section 2.2** (`reciprocal_swap`). The reciprocal swap `(u,x), (v,y) ⇝ (u,v), (x,y)` undoes
 the swap `(u,v), (x,y) ⇝ (u,x), (v,y)`. -/
 theorem swap_swap {G : LoopyMultigraph V} {u v x y : V} (h : {s(u, v), s(x, y)} ≤ G) :
     {s(u, x), s(v, y)} ≤ swap G u v x y ∧ swap (swap G u v x y) u x v y = G := by

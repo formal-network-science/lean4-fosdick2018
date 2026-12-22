@@ -12,23 +12,37 @@ namespace Fosdick2018
 
 variable {V : Type*} [DecidableEq V] [Fintype V] {k : V → ℕ}
 
-/-- **Section 2.3** (`stub_aperiodic_any`). The graph of graphs of any nonempty subspace `T` of the
-stub-labeled loopy multigraphs with degree sequence `k` is aperiodic, when the graphs have at least
-two edges. A rejected swap is a self-loop. Without rejected swaps there are cycles of length two and
-three: `(a,b),(c,d) ⇝ (a,c),(b,d)`, then `(a,c),(d,b) ⇝ (a,d),(c,b)`, then
-`(a,d),(b,c) ⇝ (a,b),(d,c)`. -/
-theorem aperiodic_of_subset {T : Finset (LoopyMultigraph (Stub k))}
-    (hT : T ⊆ stubSpace .loopyMultigraph k) (hM : 2 ≤ numEdges k) (hne : T.Nonempty) :
-    Aperiodic (graphOfGraphs T) := by
-  classical
+/-- A graph with a self-loop, or with a cycle of length two and one of length three at the same
+vertex, is aperiodic. -/
+theorem aperiodic_of_cycles {S : Type*} [Fintype S] [DecidableEq S] {W : Matrix S S ℕ}
+    (h : (∃ a, 0 < W a a) ∨
+      ∃ a b c, 0 < W a b ∧ 0 < W b a ∧ 0 < W b c ∧ 0 < W c a) : Aperiodic W := by
   intro n hn
+  have hW : ∀ i j, 0 ≤ W i j := fun _ _ => Nat.zero_le _
+  rcases h with ⟨a, h⟩ | ⟨a, b, c, hab, hba, hbc, hca⟩
+  · exact Nat.dvd_one.1 (hn 1 one_pos a (by rwa [pow_one]))
+  · have w1 : 0 < (W ^ 1) a b := by rwa [pow_one]
+    have w2 : 0 < (W ^ 2) a a := (Matrix.pow_succ_apply_pos_iff hW).2 ⟨b, w1, hba⟩
+    have w2' : 0 < (W ^ 2) a c := (Matrix.pow_succ_apply_pos_iff hW).2 ⟨b, w1, hbc⟩
+    have w3 : 0 < (W ^ 3) a a := (Matrix.pow_succ_apply_pos_iff hW).2 ⟨c, w2', hca⟩
+    exact Nat.dvd_one.1
+      ((Nat.dvd_add_right (hn 2 (by norm_num) _ w2)).1 (hn 3 (by norm_num) _ w3))
+
+/-- The self-loops and the cycles in the graph of graphs of a subspace `T` of the stub-labeled loopy
+multigraphs. A rejected swap is a self-loop. Without rejected swaps there are cycles of length two
+and three: `(a,b),(c,d) ⇝ (a,c),(b,d)`, then `(a,c),(d,b) ⇝ (a,d),(c,b)`, then
+`(a,d),(b,c) ⇝ (a,b),(d,c)`. -/
+theorem exists_cycles {T : Finset (LoopyMultigraph (Stub k))}
+    (hT : T ⊆ stubSpace .loopyMultigraph k) (hM : 2 ≤ numEdges k) (hne : T.Nonempty) :
+    (∃ E, 0 < graphOfGraphs T E E) ∨ ∃ E₀ E₁ E₂, 0 < graphOfGraphs T E₀ E₁ ∧
+      0 < graphOfGraphs T E₁ E₀ ∧ 0 < graphOfGraphs T E₁ E₂ ∧ 0 < graphOfGraphs T E₂ E₀ := by
+  classical
   obtain ⟨E, hE⟩ := hne
   have hE1 := (mem_stubSpace.1 (hT hE)).1
-  have hW : ∀ i j, 0 ≤ graphOfGraphs T i j := fun _ _ => Nat.zero_le _
   by_cases hrej : ∃ F, IsSwap E F ∧ F ∉ T
   · obtain ⟨F, hF⟩ := hrej
-    refine Nat.dvd_one.1 (hn 1 one_pos ⟨E, hE⟩ ?_)
-    rw [pow_one, graphOfGraphs_apply_self hT]
+    refine .inl ⟨⟨E, hE⟩, ?_⟩
+    rw [graphOfGraphs_apply_self hT]
     exact (Set.ncard_pos ((finite_isSwap E).subset fun F hF => (id hF : _ ∧ _).1)).2 ⟨F, hF⟩
   · push Not at hrej
     have hc : E.card = numEdges k := (card_eq_numEdges hE1).trans numEdges_one
@@ -52,19 +66,17 @@ theorem aperiodic_of_subset {T : Finset (LoopyMultigraph (Stub k))}
       have hne : A ≠ B := by
         rintro rfl; exact not_isSwap_self (mem_stubSpace.1 (hT A.2)).1 hAB
       rw [graphOfGraphs_apply_of_ne hne, ite_eq_left hAB]; exact one_pos
-    let E₀ : T := ⟨E, hE⟩
-    let E₁ : T := ⟨_, hrej _ h1⟩
-    let E₂ : T := ⟨_, hrej _ h2⟩
-    have w1 : 0 < (graphOfGraphs T ^ 1) E₀ E₁ := by rw [pow_one]; exact hstep h1
-    have w2 : 0 < (graphOfGraphs T ^ 2) E₀ E₀ :=
-      (Matrix.pow_succ_apply_pos_iff hW).2 ⟨E₁, w1, hstep h1.symm⟩
-    have w2' : 0 < (graphOfGraphs T ^ 2) E₀ E₂ :=
-      (Matrix.pow_succ_apply_pos_iff hW).2 ⟨E₁, w1, hstep h12⟩
-    have w3 : 0 < (graphOfGraphs T ^ 3) E₀ E₀ :=
-      (Matrix.pow_succ_apply_pos_iff hW).2 ⟨E₂, w2', hstep h2.symm⟩
-    have d2 := hn 2 (by norm_num) _ w2
-    have d3 := hn 3 (by norm_num) _ w3
-    exact Nat.dvd_one.1 ((Nat.dvd_add_right d2).1 d3)
+    exact .inr ⟨⟨E, hE⟩, ⟨_, hrej _ h1⟩, ⟨_, hrej _ h2⟩, hstep h1, hstep h1.symm, hstep h12,
+      hstep h2.symm⟩
+
+/-- **Section 2.3** (`stub_aperiodic_any`). The graph of graphs of any nonempty subspace `T` of the
+stub-labeled loopy multigraphs with degree sequence `k` is aperiodic, when the graphs have at least
+two edges: a rejected swap is a self-loop, and without rejected swaps there are cycles of length two
+and three (`exists_cycles`). -/
+theorem aperiodic_of_subset {T : Finset (LoopyMultigraph (Stub k))}
+    (hT : T ⊆ stubSpace .loopyMultigraph k) (hM : 2 ≤ numEdges k) (hne : T.Nonempty) :
+    Aperiodic (graphOfGraphs T) :=
+  aperiodic_of_cycles (exists_cycles hT hM hne)
 
 /-- **Proof of Lemma 2.5** (`stub_single_edge`). When the graphs have a single edge, or none, the
 space has at most one graph. -/
@@ -98,17 +110,47 @@ theorem card_eq_one_of_subset {T : Finset (LoopyMultigraph (Stub k))}
   le_antisymm ((card_le_card hT).trans (card_stubSpace_le_one hM)) hne.card_pos
 
 /-- **Lemma 2.5** (`stub_multi_aperiodic`). The graph of stub-labeled loopy multigraphs is an
-aperiodic graph. When the graphs have a single edge, or none, it has at most one vertex and no
-edge, and "is trivially aperiodic". -/
+aperiodic graph, for every degree sequence that has graphs. When the graphs have a single edge, or
+none, it has exactly one vertex, and "is trivially aperiodic". -/
 theorem lemma2_5 (h : (stubSpace .loopyMultigraph k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (graphOfGraphs (stubSpace .loopyMultigraph k))) ∧
       (numEdges k < 2 → #(stubSpace .loopyMultigraph k) = 1) := by
   exact ⟨fun hM => aperiodic_of_subset subset_rfl hM h,
     fun hM => card_eq_one_of_subset subset_rfl hM h⟩
 
+/-- **Proof of Lemma 2.9** (`no_rejected_swaps`). When all the degrees are less than two there are
+no rejected swaps: every stub-labeled loopy multigraph is simple, so the graph of stub-labeled
+simple graphs, or of multigraphs, is the one of the loopy multigraphs. -/
+theorem stubSpace_eq_of_degree_lt_two (κ : Kind) (hk : ∀ i, k i < 2) :
+    stubSpace κ k = stubSpace .loopyMultigraph k := by
+  refine (stubSpace_subset κ k).antisymm fun E hE => ?_
+  have hE1 := (mem_stubSpace.1 hE).1
+  refine mem_stubSpace.2 ⟨hE1, fun _ e he hd => ?_, fun _ => ?_⟩
+  · induction e with
+    | h u v =>
+      obtain rfl : u = v := Sym2.mk_isDiag_iff.1 hd
+      have h1 := degree_mono (Multiset.singleton_le.2 he) u
+      rw [degree_singleton, count_toMultiset_mk, degree_unlabel_of_forall_eq_one hE1] at h1
+      have := hk u
+      simp at h1; omega
+  · rw [Multiset.nodup_iff_count_le_one]
+    intro e
+    induction e with
+    | h u v =>
+      by_contra hlt
+      have h2 : ({s(u, v), s(u, v)} : LoopyMultigraph V) ≤ unlabel E := by
+        rw [show ({s(u, v), s(u, v)} : LoopyMultigraph V) = Multiset.replicate 2 s(u, v) from rfl,
+          ← Multiset.le_count_iff_replicate_le]
+        omega
+      have h1 := degree_mono h2 u
+      rw [degree_pair, count_toMultiset_mk, degree_unlabel_of_forall_eq_one hE1] at h1
+      have := hk u
+      simp at h1; omega
+
 /-- **Lemma 2.9** (`stub_aperiodic`). The graph of stub-labeled simple graphs and the graph of
-stub-labeled multigraphs are aperiodic graphs (with the convention of Lemma 2.5 on graphs with a
-single edge). The same holds for the stub-labeled graphs of the other kinds. -/
+stub-labeled multigraphs are aperiodic graphs, when they have vertices (with the convention of
+Lemma 2.5 on graphs with a single edge). The same holds for the stub-labeled graphs of the other
+kinds. -/
 theorem lemma2_9 {κ : Kind} (h : (stubSpace κ k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (graphOfGraphs (stubSpace κ k))) ∧
       (numEdges k < 2 → #(stubSpace κ k) = 1) := by
@@ -126,7 +168,10 @@ theorem card_vertexSpace_eq_one {S : Finset (LoopyMultigraph V)}
   exact mem_image.2 ⟨E, mem_stubSpace.2 ⟨hE, allows_loopyMultigraph _⟩, h⟩
 
 /-- **Section 2.4** (`vertex_aperiodic_any`). The graph of the vertex-labeled graphs of any nonempty
-space `S` of graphs with degree sequence `k` and at least two edges is aperiodic. -/
+space `S` of graphs with degree sequence `k` and at least two edges is aperiodic. The self-loop, or
+the cycles, of the stub-labeled graph of graphs (`exists_cycles`) apply directly, or a double edge
+swap of a cycle is between two graphs in the same stub-isomorphism class, and then it is a self-loop
+of the vertex-labeled graph of graphs. -/
 theorem aperiodic_vertexGraphOfGraphs {S : Finset (LoopyMultigraph V)}
     (hS : S ⊆ vertexSpace .loopyMultigraph k) (hM : 2 ≤ numEdges k) (hne : S.Nonempty) :
     Aperiodic (vertexGraphOfGraphs k S) := by
@@ -134,16 +179,27 @@ theorem aperiodic_vertexGraphOfGraphs {S : Finset (LoopyMultigraph V)}
     obtain ⟨G, hG⟩ := hne
     obtain ⟨E, hE, h⟩ := exists_unlabel (k := k) (mem_vertexSpace.1 (hS hG)).1
     exact ⟨E, mem_stubLabeled.2 ⟨hE, h ▸ hG⟩⟩
-  intro d hd
-  refine aperiodic_of_subset (stubLabeled_subset S) hM hne' d fun n hn E hE => ?_
-  exact hd n hn _ (Matrix.pow_apply_pos_map
-    (fun E : stubLabeled k S => (⟨unlabel E.1, (mem_stubLabeled.1 E.2).2⟩ : S))
-    (fun _ _ => Nat.zero_le _) (fun _ _ => Nat.zero_le _)
-    (fun _ _ => vertexGraphOfGraphs_pos) hE)
+  let f : stubLabeled k S → S := fun E => ⟨unlabel E.1, (mem_stubLabeled.1 E.2).2⟩
+  have hf : ∀ {E F}, 0 < graphOfGraphs (stubLabeled k S) E F →
+      0 < vertexGraphOfGraphs k S (f E) (f F) := vertexGraphOfGraphs_pos
+  have hself : ∀ {E F}, 0 < graphOfGraphs (stubLabeled k S) E F → f E = f F →
+      0 < vertexGraphOfGraphs k S (f E) (f E) := fun h he => by
+    have := hf h; rwa [← he] at this
+  refine aperiodic_of_cycles ?_
+  rcases exists_cycles (stubLabeled_subset S) hM hne' with
+    ⟨E, h⟩ | ⟨E₀, E₁, E₂, h01, h10, h12, h20⟩
+  · exact .inl ⟨f E, hf h⟩
+  by_cases hclass : f E₀ = f E₁ ∨ f E₁ = f E₂ ∨ f E₂ = f E₀
+  · rcases hclass with h | h | h
+    · exact .inl ⟨_, hself h01 h⟩
+    · exact .inl ⟨_, hself h12 h⟩
+    · exact .inl ⟨_, hself h20 h⟩
+  · exact .inr ⟨f E₀, f E₁, f E₂, hf h01, hf h10, hf h12, hf h20⟩
 
 /-- **Lemma 2.15** (`vertex_aperiodic_s`). The graphs of vertex-labeled simple graphs, of
-vertex-labeled multigraphs and of vertex-labeled loopy multigraphs are aperiodic graphs (with the
-convention of Lemma 2.5 on graphs with a single edge). The same holds for loopy graphs. -/
+vertex-labeled multigraphs and of vertex-labeled loopy multigraphs are aperiodic graphs, when they
+have vertices (with the convention of Lemma 2.5 on graphs with a single edge). The same holds for
+loopy graphs. -/
 theorem lemma2_15 {κ : Kind} (h : (vertexSpace κ k).Nonempty) :
     (2 ≤ numEdges k → Aperiodic (vertexGraphOfGraphs k (vertexSpace κ k))) ∧
       (numEdges k < 2 → #(vertexSpace κ k) = 1) := by

@@ -17,7 +17,7 @@ variable {V : Type*} [DecidableEq V] [Fintype V] {k : V → ℕ}
 
 omit [Fintype V] in
 /-- **Lemma 2.16, table** (`swap_table_count`). Of the double edge swaps of a stub-labeled graph `E`
-that corresponds to `G`, the number that lead to a stub-labeled graph corresponding to
+that corresponds to `G`, `swapsTo G u v x y` lead to a stub-labeled graph corresponding to
 `G' = swap G u v x y`, when `G' ≠ G`. -/
 theorem ncard_isSwap_unlabel {E : LoopyMultigraph (Stub k)} (hE : ∀ s, degree E s = 1)
     {u v x y : V} (h : {s(u, v), s(x, y)} ≤ unlabel E)
@@ -36,6 +36,48 @@ theorem ncard_isSwap_unlabel {E : LoopyMultigraph (Stub k)} (hE : ∀ s, degree 
     rfl
   rw [h5, card_filter_swapQuads h hne] at h4
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) h4
+
+omit [Fintype V] in
+/-- **Figure 5** (`EdgeSwapCounts`), the labels of the arrows. For all positions of the vertices
+`u`, `v`, `x` and `y`, equal or not, `swapsTo G u v x y` counts the double edge swaps with the effect
+of `(u,v), (x,y) ⇝ (u,x), (v,y)` of a stub-labeled graph `E` that corresponds to `G`. This includes
+the arrows from a graph to itself, whose swaps do not change `G`. -/
+theorem ncard_swaps_at {E : LoopyMultigraph (Stub k)} (hE : ∀ s, degree E s = 1) (u v x y : V) :
+    {F | ∃ a b c d : Stub k, a.1 = u ∧ b.1 = v ∧ c.1 = x ∧ d.1 = y ∧ {s(a, b), s(c, d)} ≤ E ∧
+      F = swap E a b c d}.ncard = swapsTo (unlabel E) u v x y := by
+  classical
+  set p : LoopyMultigraph (Stub k) → Prop := fun F => ∃ a b c d : Stub k, a.1 = u ∧ b.1 = v ∧
+    c.1 = x ∧ d.1 = y ∧ {s(a, b), s(c, d)} ≤ E ∧ F = swap E a b c d with hp
+  have hset : {F | p F} = {F | IsSwap E F ∧ p F} := by
+    ext F
+    refine ⟨fun h => ⟨?_, h⟩, fun h => (id h : _ ∧ _).2⟩
+    obtain ⟨a, b, c, d, -, -, -, -, hle, hF⟩ := id h
+    exact ⟨a, b, c, d, hle, hF⟩
+  have h4 := four_mul_ncard_isSwap hE p
+  refine Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 4) ?_
+  rw [hset, h4, ← card_filter_swapQuads_rewire, ← map_swapQuads, Multiset.filter_map,
+    Multiset.card_map]
+  refine congrArg _ (Multiset.filter_congr fun r hr => ?_)
+  have hr' := mem_swapQuads.1 hr
+  obtain ⟨⟨a, b⟩, c, d⟩ := r
+  simp only [Function.comp_apply, unlabelQuad]
+  constructor
+  · rintro ⟨a', b', c', d', rfl, rfl, rfl, rfl, hle, heq⟩
+    obtain ⟨h1, h2⟩ := (swap_eq_swap_iff hle hr' (swap_ne_self hE hle)).1 heq
+    have h1' := congrArg (Multiset.map (Sym2.map Sigma.fst)) h1
+    have h2' := congrArg (Multiset.map (Sym2.map Sigma.fst)) h2
+    exact ⟨by simpa using h1', by simpa using h2'⟩
+  · rintro ⟨h1, h2⟩
+    rcases quad_cases h1 h2 with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ |
+      ⟨h1, h2, h3, h4⟩
+    · exact ⟨a, b, c, d, h1, h2, h3, h4, hr', rfl⟩
+    · exact ⟨b, a, d, c, h2, h1, h4, h3, by rwa [Sym2.eq_swap (a := b), Sym2.eq_swap (a := d)],
+        (swap_flip E a b c d).symm⟩
+    · exact ⟨c, d, a, b, h3, h4, h1, h2, by rwa [Multiset.pair_comm],
+        (swap_exchange E a b c d).symm⟩
+    · exact ⟨d, c, b, a, h4, h3, h2, h1, by
+        rwa [Multiset.pair_comm, Sym2.eq_swap (a := b), Sym2.eq_swap (a := d)],
+        by rw [swap_exchange, swap_flip]⟩
 
 /-- The total weight of the edges that leave `G`: each of the stub-labeled graphs of `G` has
 `M (M - 1)`. -/

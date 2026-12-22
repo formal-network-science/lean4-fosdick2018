@@ -85,8 +85,8 @@ theorem triple_eq_triple {β : Type*} {a b c x y z : β}
     rcases pair_eq_pair_iff.1 h1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
 
 omit [DecidableEq α] in
-/-- The self-loops of a triangle-loop swap, from the ends of the triangle: each of them joins the two
-ends at one vertex. -/
+/-- The self-loops of a triangle-loop swap, from the ends of the triangle: each of them joins the
+two ends at one vertex. -/
 theorem IsLoopsTriangle.mem_left_iff [DecidableEq V] {Q Q' : LoopyMultigraph α}
     (h : IsLoopsTriangle f Q Q') (e : Sym2 α) :
     e ∈ Q ↔ ∃ c ∈ (Q'.bind Sym2.toMultiset).map f,
@@ -262,7 +262,8 @@ theorem triangleLoopChain_mem_doublyStochastic {m : ℕ} (hm : 1 ≤ m)
     (T : Finset (LoopyMultigraph α)) :
     triangleLoopChain f (m ^ 3) T ∈ doublyStochastic ℝ T := by
   classical
-  have hs : ∀ G G' : T, triangleLoopChain f (m ^ 3) T G G' = triangleLoopChain f (m ^ 3) T G' G := by
+  have hs : ∀ G G' : T,
+      triangleLoopChain f (m ^ 3) T G G' = triangleLoopChain f (m ^ 3) T G' G := by
     intro G G'
     by_cases hne : G = G'
     · rw [hne]
@@ -281,7 +282,8 @@ theorem triangleLoopChain_mem_doublyStochastic {m : ℕ} (hm : 1 ≤ m)
       rw [triangleLoopChain]
       by_cases hne : G = G'
       · subst hne
-        rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_right (not_isTriangleLoopSwap_self _), add_zero]
+        rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_right (not_isTriangleLoopSwap_self _),
+          add_zero]
       · rw [ite_eq_right hne, ite_eq_right hne, zero_add]
     simp only [h1]
     rw [sum_add_distrib, sum_ite_eq, ite_eq_left (mem_univ _), ← sum_filter, sum_const,

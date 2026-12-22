@@ -127,7 +127,7 @@ theorem isUniformSampler_algorithm1 {T : Finset (LoopyMultigraph (Stub k))}
 /-- **Theorem 2.6** (`stub_MCMC`). A random walk on the graph of stub-labeled loopy multigraphs is
 ergodic and has a uniform stationary distribution, when the graphs have at least two edges.
 `algorithm1`, which resamples a graph with fewer than two edges (a case that Algorithm 1 leaves
-open), has this property for every degree sequence. -/
+open), has this property for every degree sequence that has graphs. -/
 theorem theorem2_6 (h : (stubSpace .loopyMultigraph k).Nonempty) :
     (2 ≤ numEdges k →
         IsUniformSampler (randomWalk (graphOfGraphs (stubSpace .loopyMultigraph k)))) ∧
@@ -147,7 +147,8 @@ theorem theorem2_6 (h : (stubSpace .loopyMultigraph k).Nonempty) :
 
 /-- **Theorem 2.12** (`stub_MCMC_all`). A random walk on the graph of stub-labeled multigraphs or on
 the graph of stub-labeled simple graphs is ergodic and has a uniform stationary distribution, when
-the graphs have at least two edges. Algorithm 1 has this property for every degree sequence. -/
+the graphs have at least two edges. Algorithm 1 has this property for every degree sequence that has
+such graphs. -/
 theorem theorem2_12 {κ : Kind} (hκ : κ = .multigraph ∨ κ = .simple)
     (h : (stubSpace κ k).Nonempty) :
     (2 ≤ numEdges k → IsUniformSampler (randomWalk (graphOfGraphs (stubSpace κ k)))) ∧

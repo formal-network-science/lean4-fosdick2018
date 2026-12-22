@@ -101,6 +101,13 @@ theorem exists_isSwap_lift {E : LoopyMultigraph (Stub k)} {H : LoopyMultigraph V
   obtain ⟨a, b, c, d, h', rfl, rfl, rfl, rfl⟩ := exists_quad_lift h
   exact ⟨_, ⟨a, b, c, d, h', rfl⟩, unlabel_swap h'⟩
 
+/-- **Section 2.4** (`swap_unlabel`). Stub-labeled double edge swaps map onto vertex-labeled double
+edge swaps by ignoring the stub labels: the vertex-labeled graphs that a swap makes of the graph of
+`E` are those of the stub-labeled graphs that a swap makes of `E`. -/
+theorem isSwap_unlabel_iff {E : LoopyMultigraph (Stub k)} {H : LoopyMultigraph V} :
+    IsSwap (unlabel E) H ↔ ∃ F, IsSwap E F ∧ unlabel F = H :=
+  ⟨exists_isSwap_lift, fun ⟨_, h, h'⟩ => h' ▸ h.unlabel⟩
+
 /-! ### Transpositions of stubs -/
 
 /-- Permute the stubs of a graph. -/

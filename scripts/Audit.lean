@@ -101,6 +101,7 @@ import all Fosdick2018.External.Nishimura2018.Defs
 import all Fosdick2018.External.Nishimura2018.DoubleSwaps
 import all Fosdick2018.External.Nishimura2018.Emulation
 import all Fosdick2018.External.Nishimura2018.TripleSwaps
+import all Fosdick2018.External.Rao1996.Directed
 import all Fosdick2018.External.Taylor1981.Connected
 import all Fosdick2018.Graph.Adjacency
 import all Fosdick2018.Graph.Basic
@@ -126,6 +127,7 @@ import all Fosdick2018.Section2.Regular
 import all Fosdick2018.Section2.Remarks
 import all Fosdick2018.Section2.SwapChain
 import all Fosdick2018.Section3.ConnectedGraphs
+import all Fosdick2018.Section3.ConnectedMultigraphs
 import all Fosdick2018.Section3.HavelHakimi
 import all Fosdick2018.Section3.Loopy
 import all Fosdick2018.Section3.LoopyGraph
@@ -133,9 +135,11 @@ import all Fosdick2018.Section3.OtherModels
 import all Fosdick2018.Section3.TriangleLoop
 import all Fosdick2018.Section3.TriangleSearch
 import all Fosdick2018.Section4.Enumeration
+import all Fosdick2018.Section4.Odds
 import all Fosdick2018.Section4.Unlabeled
 import all Fosdick2018.Section5.Assortativity
 import all Fosdick2018.Section5.Modularity
+import all Fosdick2018.Section5.SimpleModularity
 import all Fosdick2018.Solution
 
 /-!
@@ -177,6 +181,8 @@ meta def externalResults : List (String × Name) :=
    ("Markov chains, convergence", ``MarkovChain.tendsto_pow_apply),
    ("Taylor 1981, switchings of simple graphs", ``External.Taylor1981.switching_connected),
    ("Taylor 1981, connected graphs", ``External.Taylor1981.connected_switching_connected),
+   ("Rao et al. 1996, directed graphs", ``External.Rao1996.switching_reversal_connected),
+   ("Markov chains, existence", ``MarkovChain.exists_isStationary),
    ("Havel 1955, Hakimi 1962", ``External.Havel1955.graphical_iff_reduce),
    ("Havel 1955, Hakimi 1962, construction", ``External.Havel1955.Graphical.exists_run),
    ("Nishimura 2018, triangle-loop swaps", ``External.Nishimura2018.connected_tripleSwaps),
@@ -186,6 +192,7 @@ meta def externalResults : List (String × Name) :=
 the others under their labels in `docs/Fosdick2018/paper_routes.tsv`. -/
 meta def paperResults : List (String × Name) :=
   [("simple_iff", ``Fosdick2018.allows_simple_iff_weight),
+   ("degree_row", ``Fosdick2018.degree_eq_sum_weight),
    ("adjacency_bijection", ``Fosdick2018.isSymm_iff_existsUnique_weight),
    ("stub_isomorphism", ``Fosdick2018.unlabel_eq_iff_weight),
    ("stub_not_bijection", ``Fosdick2018.exists_unlabel_eq),
@@ -198,6 +205,7 @@ meta def paperResults : List (String × Name) :=
    ("more_common", ``Fosdick2018.nonsimple_more_common),
    ("loops_not_more_common", ``Fosdick2018.loops_less_common),
    ("multiedges_not_more_common", ``Fosdick2018.multiedges_less_common),
+   ("vastly_more_common", ``Fosdick2018.nonsimple_vastly_more_common),
    ("matching_uniform", ``Fosdick2018.matchProb_eq),
    ("matching_even", ``Fosdick2018.stubSpace_nonempty_iff),
    ("stub_matching", ``Fosdick2018.stubMatching_uniform),
@@ -205,15 +213,19 @@ meta def paperResults : List (String × Name) :=
    ("nonsimple_small", ``Fosdick2018.nonsimple_small_iff),
    ("nonsimple_not_small", ``Fosdick2018.nonsimple_not_small),
    ("crossing", ``Fosdick2018.crossing),
+   ("swap_degrees", ``Fosdick2018.IsSwap.degree_eq),
    ("swap_creates_loop", ``Fosdick2018.swap_creates_loop),
    ("swap_creates_multiedge", ``Fosdick2018.swap_creates_multiedge),
    ("condition_regular", ``Fosdick2018.randomWalk_mem_doublyStochastic),
    ("condition_connected", ``Fosdick2018.isIrreducible_randomWalk_iff),
    ("condition_aperiodic", ``Fosdick2018.aperiodic_randomWalk_iff),
    ("regular_uniform", ``Fosdick2018.vecMul_uniform_of_mem_doublyStochastic),
+   ("ergodic", ``Fosdick2018.existsUnique_isStationary),
    ("three_conditions", ``Fosdick2018.isUniformSampler_of_doublyStochastic),
    ("regular_connected_aperiodic", ``Fosdick2018.isUniformSampler_randomWalk),
    ("stub_loopy_graph_of_graphs", ``Fosdick2018.graphOfGraphs_loopyMultigraph),
+   ("reciprocal_swap", ``Fosdick2018.swap_swap),
+   ("reciprocated", ``Fosdick2018.graphOfGraphs_symm),
    ("stub_swaps_count", ``Fosdick2018.ncard_isSwap),
    ("Lemma 2.3", ``Fosdick2018.lemma2_3),
    ("stub_permute", ``Fosdick2018.swapsWithin_of_unlabel_eq),
@@ -233,11 +245,13 @@ meta def paperResults : List (String × Name) :=
    ("stub_aperiodic_any", ``Fosdick2018.aperiodic_of_subset),
    ("stub_MCMC_any", ``Fosdick2018.isUniformSampler_algorithm1),
    ("Lemma 2.8", ``Fosdick2018.lemma2_8),
+   ("no_rejected_swaps", ``Fosdick2018.stubSpace_eq_of_degree_lt_two),
    ("Lemma 2.9", ``Fosdick2018.lemma2_9),
    ("Lemma 2.10", ``Fosdick2018.lemma2_10),
    ("Lemma 2.11", ``Fosdick2018.lemma2_11),
    ("Theorem 2.12", ``Fosdick2018.theorem2_12),
    ("Algorithm 1", ``Fosdick2018.algorithm1_eq_randomWalk),
+   ("swap_unlabel", ``Fosdick2018.isSwap_unlabel_iff),
    ("vertex_conn_any", ``Fosdick2018.stronglyConnected_vertexGraphOfGraphs),
    ("Lemma 2.14", ``Fosdick2018.lemma2_14),
    ("single_loops_connected", ``Fosdick2018.swapsWithin_singleLoops),
@@ -251,24 +265,28 @@ meta def paperResults : List (String × Name) :=
    ("vertex_example_b", ``Fosdick2018.fig4b),
    ("vertex_walk", ``Fosdick2018.randomWalk_vertexGraphOfGraphs),
    ("Lemma 2.16, table", ``Fosdick2018.ncard_isSwap_unlabel),
+   ("loop_pair_rewire", ``Fosdick2018.pair_rewire_iff),
    ("Lemma 2.16, table", ``Fosdick2018.swapsTo_mul_accept2),
    ("alg_vertex_basic", ``Fosdick2018.algorithm2_apply_of_ne),
    ("vertex_regular_any", ``Fosdick2018.algorithm2_mem_doublyStochastic),
    ("Lemma 2.16", ``Fosdick2018.lemma2_16),
    ("vertex_MCMC_any", ``Fosdick2018.isUniformSampler_algorithm2),
    ("Theorem 2.17", ``Fosdick2018.theorem2_17),
+   ("EdgeSwapCounts", ``Fosdick2018.ncard_swaps_at),
    ("EdgeSwapCases", ``Fosdick2018.swapsTo_swap),
    ("accept3_eq", ``Fosdick2018.accept3_eq),
    ("alg_vertex_complex_apply", ``Fosdick2018.algorithm3_apply),
    ("alg_vertex_complex_symm", ``Fosdick2018.algorithm3_mem_doublyStochastic),
    ("alg_vertex_complex_any", ``Fosdick2018.isUniformSampler_algorithm3),
    ("alg_vertex_complex", ``Fosdick2018.isUniformSampler_algorithm3_vertexSpace),
+   ("alg3_ge_alg2", ``Fosdick2018.algorithm2_le_algorithm3),
    ("diameter_le", ``Fosdick2018.ediam_swapGraph_le),
    ("diameter_eq", ``Fosdick2018.ediam_swapGraph_eq),
    ("rejection_uniform", ``Fosdick2018.rejection_uniform),
    ("rejection_star", ``Fosdick2018.star_proportion),
    ("rejection_exponential", ``Fosdick2018.rejection_exponential),
    ("havel_hakimi", ``Fosdick2018.havelHakimi),
+   ("havel_hakimi_not_uniform", ``Fosdick2018.havelHakimi_not_uniform),
    ("loopy_two_two_two", ``Fosdick2018.loopy_two_two_two),
    ("loopy_two_two_two_multiedge", ``Fosdick2018.not_stronglyConnected_two_two_two),
    ("loopy_connected", ``Fosdick2018.loopy_connected),
@@ -278,6 +296,7 @@ meta def paperResults : List (String × Name) :=
    ("triangle_loop_vertex", ``Fosdick2018.isUniformSampler_triangleLoop_vertex),
    ("triangle_loop_stub", ``Fosdick2018.isUniformSampler_triangleLoop_stub),
    ("connected_connected", ``Fosdick2018.connectedSpace_connected),
+   ("connected_loopy_disconnected", ``Fosdick2018.connected_loopy_disconnected),
    ("connected_sampler", ``Fosdick2018.isUniformSampler_connected),
    ("flipper_connectivity", ``Fosdick2018.IsFlip.joined_iff),
    ("flipper_degree", ``Fosdick2018.IsFlip.isSwap),
@@ -286,6 +305,7 @@ meta def paperResults : List (String × Name) :=
    ("flipper_not_uniform", ``Fosdick2018.flipper_not_uniform),
    ("directed_sums", ``Fosdick2018.sum_inDegree_eq_sum_outDegree),
    ("directed_triangle", ``Fosdick2018.directed_triangle),
+   ("directed_connected", ``Fosdick2018.directed_connected),
    ("weighted_swap", ``Fosdick2018.weighted_swap),
    ("chung_lu", ``Fosdick2018.chungLu_expected_degree),
    ("erased_simple", ``Fosdick2018.allows_erased),
@@ -298,10 +318,10 @@ meta def paperResults : List (String × Name) :=
    ("stub_arrangements", ``Fosdick2018.unlabel_eq_iff_exists_relabel),
    ("identical_configurations", ``Fosdick2018.card_relabel_eq_self),
    ("card_stub", ``Fosdick2018.card_stubSpace_loopyMultigraph),
-   ("Equation (4)", ``Fosdick2018.equation4),
    ("Equation (1)", ``Fosdick2018.equation1),
    ("Equation (2)", ``Fosdick2018.equation2),
    ("Equation (3)", ``Fosdick2018.equation3),
+   ("Equation (4)", ``Fosdick2018.equation4),
    ("only_simple", ``Fosdick2018.numLabelings_le),
    ("only_simple_spaces", ``Fosdick2018.numLabelings_constant_not_simple),
    ("simple_equivalent", ``Fosdick2018.mean_stubSpace_simple),
@@ -319,14 +339,18 @@ meta def paperResults : List (String × Name) :=
    ("expected_edges", ``Fosdick2018.stubExpectation_adjacency),
    ("expected_edges_error", ``Fosdick2018.stubExpectation_adjacency_sub),
    ("chung_lu_edge", ``Fosdick2018.chungLu_expected_edge),
+   ("chung_lu_other_spaces", ``Fosdick2018.chungLu_other_spaces),
    ("Equation (6)", ``Fosdick2018.modularity),
    ("Equation (7)", ``Fosdick2018.modularityGeneric),
    ("q_ckk_const", ``Fosdick2018.modularityGeneric_const),
+   ("q_ckk_double", ``Fosdick2018.modularityGeneric_double),
    ("class_sums", ``Fosdick2018.sum_adjacency_class),
    ("expected_edges_generic", ``Fosdick2018.mean_weight_eq_degreeClassEdges),
    ("expected_edges_generic_stub", ``Fosdick2018.mean_weight_eq_degreeClassEdges_stub),
    ("expected_edges_generic_diag", ``Fosdick2018.mean_weight_eq_degreeClassEdges_self),
-   ("simple_expectation", ``Fosdick2018.mean_weight_simple)]
+   ("expected_edges_generic_diag_stub", ``Fosdick2018.mean_weight_eq_degreeClassEdges_self_stub),
+   ("simple_expectation", ``Fosdick2018.mean_weight_simple),
+   ("simple_modularity", ``Fosdick2018.modularity_simple_asymptotic)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/Fosdick2018/comparator.json`), as the Solution restates them. -/
@@ -336,6 +360,7 @@ meta def solutionResults : List Name :=
    ``Fosdick2018Challenge.unlabel_eq_iff_weight,
    ``Fosdick2018Challenge.mem_vertexSpace,
    ``Fosdick2018Challenge.mem_stubSpace,
+   ``Fosdick2018Challenge.IsSwap.degree_eq,
    ``Fosdick2018Challenge.fig1_vertex_count,
    ``Fosdick2018Challenge.fig1_stub_count,
    ``Fosdick2018Challenge.stubSpace_nonempty_iff,
@@ -356,8 +381,6 @@ meta def solutionResults : List Name :=
    ``Fosdick2018Challenge.lemma2_10,
    ``Fosdick2018Challenge.lemma2_11,
    ``Fosdick2018Challenge.theorem2_12,
-   ``Fosdick2018Challenge.regular_of_subset,
-   ``Fosdick2018Challenge.aperiodic_of_subset,
    ``Fosdick2018Challenge.isUniformSampler_algorithm1,
    ``Fosdick2018Challenge.lemma2_14,
    ``Fosdick2018Challenge.lemma2_15,
@@ -369,7 +392,6 @@ meta def solutionResults : List Name :=
    ``Fosdick2018Challenge.theorem2_17,
    ``Fosdick2018Challenge.algorithm2_mem_doublyStochastic,
    ``Fosdick2018Challenge.isUniformSampler_algorithm2,
-   ``Fosdick2018Challenge.algorithm3_apply,
    ``Fosdick2018Challenge.isUniformSampler_algorithm3_vertexSpace,
    ``Fosdick2018Challenge.isUniformSampler_algorithm3,
    ``Fosdick2018Challenge.ncard_swaps_creating_loops,
@@ -378,7 +400,6 @@ meta def solutionResults : List Name :=
    ``Fosdick2018Challenge.ediam_swapGraph_le,
    ``Fosdick2018Challenge.ediam_swapGraph_eq,
    ``Fosdick2018Challenge.rejection_exponential,
-   ``Fosdick2018Challenge.not_stronglyConnected_two_two_two,
    ``Fosdick2018Challenge.loopy_connected,
    ``Fosdick2018Challenge.loopy_disconnected_iff,
    ``Fosdick2018Challenge.loopy_disconnected_zero,
@@ -386,6 +407,7 @@ meta def solutionResults : List Name :=
    ``Fosdick2018Challenge.isUniformSampler_triangleLoop_vertex,
    ``Fosdick2018Challenge.isUniformSampler_triangleLoop_stub,
    ``Fosdick2018Challenge.connectedSpace_connected,
+   ``Fosdick2018Challenge.connected_loopy_disconnected,
    ``Fosdick2018Challenge.isUniformSampler_connected,
    ``Fosdick2018Challenge.equation1,
    ``Fosdick2018Challenge.equation2,
@@ -394,8 +416,8 @@ meta def solutionResults : List Name :=
    ``Fosdick2018Challenge.numLabelings_le,
    ``Fosdick2018Challenge.mean_stubSpace_simple,
    ``Fosdick2018Challenge.nonsimple_more_common,
+   ``Fosdick2018Challenge.nonsimple_vastly_more_common,
    ``Fosdick2018Challenge.loops_less_common,
-   ``Fosdick2018Challenge.conversion_unbounded,
    ``Fosdick2018Challenge.card_iso,
    ``Fosdick2018Challenge.abs_assortativity_le,
    ``Fosdick2018Challenge.mean_assortativity,

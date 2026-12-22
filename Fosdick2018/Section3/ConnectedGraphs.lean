@@ -2,6 +2,8 @@ module
 
 public import Fosdick2018.Section1.Figure1
 public import Fosdick2018.Section2.Algorithm3
+public import Fosdick2018.Section3.ConnectedMultigraphs
+public import Fosdick2018.Section3.Loopy
 public import Fosdick2018.External.Taylor1981.Connected
 
 /-! # Section 3.2: connected graphs -/
@@ -14,14 +16,6 @@ namespace Fosdick2018
 
 variable {V : Type*} [DecidableEq V] [Fintype V] {k : V → ℕ}
 
-theorem enum_mem_connectedSpace {G : LoopyMultigraph V} :
-    G ∈ connectedSpace k ↔ G ∈ vertexSpace .simple k ∧ IsConnected G := by
-  classical exact mem_filter
-
-theorem enum_connectedSpace_subset (k : V → ℕ) :
-    connectedSpace k ⊆ vertexSpace .loopyMultigraph k := fun _ hG =>
-  vertexSpace_subset _ _ (enum_mem_connectedSpace.1 hG).1
-
 omit [DecidableEq V] in
 theorem enum_isConnected_ofSimpleGraph {G : SimpleGraph V} :
     IsConnected (ofSimpleGraph G) ↔ G.Connected := by
@@ -32,41 +26,83 @@ theorem enum_isConnected_ofSimpleGraph {G : SimpleGraph V} :
   simp only [h]
   rfl
 
-/-- **Section 3.2** (`connected_connected`). Double edge swaps can rewire any connected simple graph
-to any other with the same degree sequence, through connected graphs (Taylor 1981). -/
-theorem connectedSpace_connected (k : V → ℕ) :
-    StronglyConnected (graphOfGraphs (stubLabeled k (connectedSpace k))) ∧
-      StronglyConnected (vertexGraphOfGraphs k (connectedSpace k)) := by
-  have h : StronglyConnected (graphOfGraphs (stubLabeled k (connectedSpace k))) := by
-    refine (stronglyConnected_stubLabeled_iff (enum_connectedSpace_subset k)).2
-      fun G hG H hH => ?_
-    obtain ⟨hG1, hG2⟩ := enum_mem_connectedSpace.1 hG
-    obtain ⟨hH1, hH2⟩ := enum_mem_connectedSpace.1 hH
-    rw [mem_vertexSpace] at hG1 hH1
-    obtain ⟨G, rfl⟩ := exists_ofSimpleGraph hG1.2
-    obtain ⟨H, rfl⟩ := exists_ofSimpleGraph hH1.2
-    have hpath := External.Taylor1981.connected_switching_connected
-      (enum_isConnected_ofSimpleGraph.1 hG2) (enum_isConnected_ofSimpleGraph.1 hH2) fun i => by
-        rw [← degree_ofSimpleGraph, ← degree_ofSimpleGraph, hG1.1, hH1.1]
-    clear hH hH1 hH2
-    induction hpath with
-    | refl => exact .refl
-    | tail _ h2 ih =>
-      have hs := isSwap_ofSimpleGraph h2.1
-      refine ih.tail ⟨hs, enum_mem_connectedSpace.2 ⟨mem_vertexSpace.2 ⟨fun i => ?_,
-        allows_ofSimpleGraph _⟩, enum_isConnected_ofSimpleGraph.2 h2.2⟩⟩
-      rw [hs.degree_eq, SwapsWithin.degree_eq ih, hG1.1]
-  exact ⟨h, stronglyConnected_vertexGraphOfGraphs (enum_connectedSpace_subset k) h⟩
+/-- Double edge swaps can rewire any connected simple graph to any other with the same degree
+sequence, through connected graphs (Taylor 1981). -/
+theorem swapsWithin_connected_simple {G H : LoopyMultigraph V} (hG : G ∈ connectedSpace .simple k)
+    (hH : H ∈ connectedSpace .simple k) : SwapsWithin (connectedSpace .simple k) G H := by
+  obtain ⟨hG1, hG2⟩ := mem_connectedSpace.1 hG
+  obtain ⟨hH1, hH2⟩ := mem_connectedSpace.1 hH
+  rw [mem_vertexSpace] at hG1 hH1
+  obtain ⟨G, rfl⟩ := exists_ofSimpleGraph hG1.2
+  obtain ⟨H, rfl⟩ := exists_ofSimpleGraph hH1.2
+  have hpath := External.Taylor1981.connected_switching_connected
+    (enum_isConnected_ofSimpleGraph.1 hG2) (enum_isConnected_ofSimpleGraph.1 hH2) fun i => by
+      rw [← degree_ofSimpleGraph, ← degree_ofSimpleGraph, hG1.1, hH1.1]
+  clear hH hH1 hH2
+  induction hpath with
+  | refl => exact .refl
+  | tail _ h2 ih =>
+    have hs := isSwap_ofSimpleGraph h2.1
+    refine ih.tail ⟨hs, mem_connectedSpace.2 ⟨mem_vertexSpace.2 ⟨fun i => ?_,
+      allows_ofSimpleGraph _⟩, enum_isConnected_ofSimpleGraph.2 h2.2⟩⟩
+    rw [hs.degree_eq, SwapsWithin.degree_eq ih, hG1.1]
+
+/-- **Section 3.2** (`connected_connected`). Double edge swaps can rewire any connected graph to any
+other with the same degree sequence, through connected graphs of the same kind: simple graphs
+(Taylor 1981), multigraphs or loopy multigraphs. It fails for loopy graphs without multiedges
+(`connected_loopy_disconnected`). -/
+theorem connectedSpace_connected {κ : Kind}
+    (hκ : κ = .loopyMultigraph ∨ κ = .multigraph ∨ κ = .simple) (k : V → ℕ) :
+    StronglyConnected (graphOfGraphs (stubLabeled k (connectedSpace κ k))) ∧
+      StronglyConnected (vertexGraphOfGraphs k (connectedSpace κ k)) := by
+  have h : StronglyConnected (graphOfGraphs (stubLabeled k (connectedSpace κ k))) := by
+    refine (stronglyConnected_stubLabeled_iff (connectedSpace_subset κ k)).2 fun G hG H hH => ?_
+    rcases hκ with rfl | rfl | rfl
+    · exact swapsWithin_connected_multigraph (.inl rfl) hG hH
+    · exact swapsWithin_connected_multigraph (.inr rfl) hG hH
+    · exact swapsWithin_connected_simple hG hH
+  exact ⟨h, stronglyConnected_vertexGraphOfGraphs (connectedSpace_subset κ k) h⟩
+
+/-- The two connected loopy graphs with the degree sequence `{3,3,1,1}`. -/
+theorem connectedSpace_loopy_eq : connectedSpace .loopy ![3, 3, 1, 1] =
+    {{s(0, 0), s(0, 1), s(1, 2), s(1, 3)}, {s(1, 1), s(0, 1), s(0, 2), s(0, 3)}} := by
+  classical
+  rw [connectedSpace, filter_congr fun G _ => enum_isConnected_iff, vertexSpace_eq_filter]
+  decide +kernel
+
+/-- **Section 3.2** (`connected_loopy_disconnected`). For connected loopy graphs without multiedges
+the space is not connected for some degree sequences, whether stub- or vertex-labeled: with the
+degrees `{3,3,1,1}` it has two graphs, and no double edge swap transforms one into the other. The
+paper says that double edge swaps can rewire "any connected graph" to any other. -/
+theorem connected_loopy_disconnected :
+    ¬ StronglyConnected
+        (graphOfGraphs (stubLabeled ![3, 3, 1, 1] (connectedSpace .loopy ![3, 3, 1, 1]))) ∧
+      ¬ StronglyConnected
+        (vertexGraphOfGraphs ![3, 3, 1, 1] (connectedSpace .loopy ![3, 3, 1, 1])) := by
+  have h : ¬ StronglyConnected
+      (vertexGraphOfGraphs ![3, 3, 1, 1] (connectedSpace .loopy ![3, 3, 1, 1])) := by
+    refine not_stronglyConnected_of_isolated
+      (G := {s(0, 0), s(0, 1), s(1, 2), s(1, 3)}) (H := {s(1, 1), s(0, 1), s(0, 2), s(0, 3)})
+      (by rw [connectedSpace_loopy_eq]; simp) (by rw [connectedSpace_loopy_eq]; simp)
+      (by decide) ?_
+    rw [connectedSpace_loopy_eq]
+    rintro H ⟨u, v, x, y, h, rfl⟩
+    revert u v x y
+    decide +kernel
+  exact ⟨fun h' => h ((stronglyConnected_stubLabeled_iff_vertex (connectedSpace_subset _ _)).1 h'),
+    h⟩
 
 /-- **Section 3.2** (`connected_sampler`). When the swaps that would leave the space of connected
-graphs are rejected, the algorithms of Section 2 sample uniformly from the connected simple graphs
-with a prescribed degree sequence. -/
-theorem isUniformSampler_connected (h : (connectedSpace k).Nonempty) :
-    IsUniformSampler (algorithm1 (stubLabeled k (connectedSpace k))) ∧
-      IsUniformSampler (algorithm2 (connectedSpace k)) ∧
-      IsUniformSampler (algorithm3 (connectedSpace k)) := by
-  obtain ⟨h1, h2⟩ := connectedSpace_connected k
-  have hS := enum_connectedSpace_subset k
+graphs are rejected, the algorithms of Section 2 sample uniformly from the connected simple graphs,
+multigraphs or loopy multigraphs with a prescribed degree sequence. -/
+theorem isUniformSampler_connected {κ : Kind}
+    (hκ : κ = .loopyMultigraph ∨ κ = .multigraph ∨ κ = .simple)
+    (h : (connectedSpace κ k).Nonempty) :
+    IsUniformSampler (algorithm1 (stubLabeled k (connectedSpace κ k))) ∧
+      IsUniformSampler (algorithm2 (connectedSpace κ k)) ∧
+      IsUniformSampler (algorithm3 (connectedSpace κ k)) := by
+  obtain ⟨h1, h2⟩ := connectedSpace_connected hκ k
+  have hS := connectedSpace_subset κ k
   refine ⟨isUniformSampler_algorithm1 (stubLabeled_subset _) ?_ h1,
     isUniformSampler_algorithm2 hS h h2, isUniformSampler_algorithm3 hS h h2⟩
   obtain ⟨G, hG⟩ := h
@@ -85,19 +121,6 @@ def IsFlip (ℓ : ℕ) (G H : LoopyMultigraph V) : Prop :=
 section Flip
 
 variable {W : Type*} [DecidableEq W] {ℓ : ℕ} {G H : LoopyMultigraph W}
-
-omit [DecidableEq W] in
-theorem enum_joined_symm {i j : W} (h : Joined G i j) : Joined G j i := by
-  induction h with
-  | refl => exact .refl
-  | tail _ hab ih => exact .head (Sym2.eq_swap ▸ hab) ih
-
-omit [DecidableEq W] in
-theorem enum_joined_of_edges (h : ∀ a b, s(a, b) ∈ G → Joined H a b) {i j : W}
-    (hij : Joined G i j) : Joined H i j := by
-  induction hij with
-  | refl => exact .refl
-  | tail _ hab ih => exact ih.trans (h _ _ hab)
 
 /-- The path of a flip: the two edges that the flip removes are different edges of the graph, the
 two edges that it adds are not self-loops, and the edges between them stay. -/
@@ -143,20 +166,20 @@ theorem enum_joined_swap {a b c d : W} (hP : {s(a, b), s(c, d)} ≤ G)
   have hle : ∀ x y, s(x, y) ∈ G - {s(a, b), s(c, d)} → s(x, y) ∈ swap G a b c d := fun _ _ h =>
     Multiset.mem_add.2 (.inl h)
   have hbc' : Joined (swap G a b c d) b c :=
-    enum_joined_of_edges (fun x y h => .single (hle x y h)) hbc
+    joined_of_edges (fun x y h => .single (hle x y h)) hbc
   have hac : Joined (swap G a b c d) a c := .single (Multiset.mem_add.2 (.inr (by simp)))
   have hbd : Joined (swap G a b c d) b d := .single (Multiset.mem_add.2 (.inr (by simp)))
-  have hab : Joined (swap G a b c d) a b := hac.trans (enum_joined_symm hbc')
-  have hcd : Joined (swap G a b c d) c d := (enum_joined_symm hbc').trans hbd
-  refine enum_joined_of_edges (fun x y hxy => ?_) hij
+  have hab : Joined (swap G a b c d) a b := hac.trans (joined_symm hbc')
+  have hcd : Joined (swap G a b c d) c d := (joined_symm hbc').trans hbd
+  refine joined_of_edges (fun x y hxy => ?_) hij
   rw [← Multiset.sub_add_cancel hP, Multiset.mem_add, Multiset.insert_eq_cons, Multiset.mem_cons,
     Multiset.mem_singleton, Sym2.eq_iff, Sym2.eq_iff] at hxy
   rcases hxy with h | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
   · exact .single (hle x y h)
   · exact hab
-  · exact enum_joined_symm hab
+  · exact joined_symm hab
   · exact hcd
-  · exact enum_joined_symm hcd
+  · exact joined_symm hcd
 
 end Flip
 
@@ -171,14 +194,15 @@ theorem IsFlip.joined_iff {ℓ : ℕ} (hℓ : 3 ≤ ℓ) {G H : LoopyMultigraph 
   rw [← h2]
   refine enum_joined_swap h1 ?_ hij
   rw [swap, Multiset.add_sub_cancel_right]
-  exact enum_joined_symm hbc
+  exact joined_symm hbc
 
 omit [Fintype V] in
 /-- **Section 3.2** (`flipper_degree`). A flip is a double edge swap, and preserves the degrees. -/
 theorem IsFlip.isSwap {ℓ : ℕ} (hℓ : 3 ≤ ℓ) {G H : LoopyMultigraph V} (h : IsFlip ℓ G H) :
-    IsSwap G H := by
+    IsSwap G H ∧ ∀ i, degree H i = degree G i := by
   obtain ⟨a, b, c, d, rfl, -, -, -, -, hP, -⟩ := h.enum_exists_path hℓ
-  exact ⟨a, b, c, d, hP, rfl⟩
+  have hs : IsSwap G (swap G a b c d) := ⟨a, b, c, d, hP, rfl⟩
+  exact ⟨hs, hs.degree_eq⟩
 
 omit [Fintype V] in
 /-- **Section 3.2** (`flipper_no_loops`). A flip is unable to create a self-loop. -/
@@ -199,7 +223,7 @@ theorem IsFlip.weight_self {ℓ : ℕ} (hℓ : 3 ≤ ℓ) {G H : LoopyMultigraph
   rw [weight, weight, swap, Multiset.count_add, Multiset.count_sub, h0 hab hcd, h0 hac hbd]
   rfl
 
-/-- The bowtie: two triangles that share the vertex `0`. -/
+/-- The bowtie, read as two triangles that share the vertex `0`. -/
 def enum_bowtie : LoopyMultigraph (Fin 5) :=
   {s(0, 1), s(0, 2), s(0, 3), s(0, 4), s(1, 2), s(3, 4)}
 
@@ -208,12 +232,13 @@ necessarily explore the full space of connected graphs with a degree sequence: t
 share a vertex (a bowtie), with the degree sequence `{4,2,2,2,2}`, cannot be flipped to any other
 simple graph. -/
 theorem flipper_not_connected :
-    ∃ G ∈ connectedSpace ![4, 2, 2, 2, 2], ∃ H ∈ connectedSpace ![4, 2, 2, 2, 2], G ≠ H ∧
+    ∃ G ∈ connectedSpace .simple ![4, 2, 2, 2, 2],
+      ∃ H ∈ connectedSpace .simple ![4, 2, 2, 2, 2], G ≠ H ∧
       ∀ F ∈ vertexSpace .simple ![4, 2, 2, 2, 2], ¬ IsFlip 3 G F := by
   have hmem : ∀ G ∈ ({enum_bowtie, {s(0, 1), s(0, 2), s(0, 3), s(0, 4), s(1, 3), s(2, 4)}} :
-      Finset (LoopyMultigraph (Fin 5))), G ∈ connectedSpace ![4, 2, 2, 2, 2] := by
+      Finset (LoopyMultigraph (Fin 5))), G ∈ connectedSpace .simple ![4, 2, 2, 2, 2] := by
     intro G hG
-    rw [enum_mem_connectedSpace, mem_vertexSpace, enum_isConnected_iff]
+    rw [mem_connectedSpace, mem_vertexSpace, enum_isConnected_iff]
     revert G
     decide +kernel
   refine ⟨enum_bowtie, hmem _ (by simp),
@@ -252,7 +277,7 @@ def enum_flipperSpace : Finset (LoopyMultigraph (Fin 5)) :=
     {s(0, 1), s(0, 2), s(0, 3), s(1, 4), s(2, 3)}, {s(0, 1), s(0, 2), s(0, 4), s(1, 3), s(2, 3)},
     {s(0, 1), s(0, 3), s(0, 4), s(1, 2), s(2, 3)}, {s(0, 2), s(0, 3), s(0, 4), s(1, 2), s(1, 3)}}
 
-theorem enum_connectedSpace_eq : connectedSpace ![3, 2, 2, 2, 1] = enum_flipperSpace := by
+theorem enum_connectedSpace_eq : connectedSpace .simple ![3, 2, 2, 2, 1] = enum_flipperSpace := by
   classical
   rw [connectedSpace, filter_congr fun G _ => enum_isConnected_iff, vertexSpace_eq_filter]
   decide +kernel
@@ -263,9 +288,9 @@ of them uniformly at random, on the connected simple graphs with the degree sequ
 The paper says that the chain which also uses an occasional bowtie swap has a uniform stationary
 distribution; these graphs have five edges, and contain no bowtie, which has six. -/
 theorem flipper_not_uniform :
-    Matrix.vecMul (fun _ => 1 / (#(connectedSpace ![3, 2, 2, 2, 1]) : ℝ))
-        (flipperChain (connectedSpace ![3, 2, 2, 2, 1])) ≠
-      fun _ => 1 / (#(connectedSpace ![3, 2, 2, 2, 1]) : ℝ) := by
+    Matrix.vecMul (fun _ => 1 / (#(connectedSpace .simple ![3, 2, 2, 2, 1]) : ℝ))
+        (flipperChain (connectedSpace .simple ![3, 2, 2, 2, 1])) ≠
+      fun _ => 1 / (#(connectedSpace .simple ![3, 2, 2, 2, 1]) : ℝ) := by
   rw [enum_connectedSpace_eq]
   intro h
   set S := enum_flipperSpace with hS

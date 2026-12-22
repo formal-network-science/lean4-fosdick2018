@@ -105,7 +105,8 @@ end Matching
 
 variable {V : Type*} [DecidableEq V] [Fintype V] {k : V → ℕ}
 
-/-- **Section 4** (`card_stub`). There are `(2M - 1)!!` stub-labeled loopy multigraphs. -/
+/-- **Section 1.3** (`card_stub`). There are `(2M - 1)!!` stub-labeled loopy multigraphs. The paper
+does not state this number, on which the probability of a stub matching depends. -/
 theorem card_stubSpace_loopyMultigraph (h : Even (∑ i, k i)) :
     #(stubSpace .loopyMultigraph k) = (∑ i, k i - 1).doubleFactorial := by
   rw [← Set.ncard_coe_finset, coe_stubSpace_loopyMultigraph, ← card_univ_stub] at *

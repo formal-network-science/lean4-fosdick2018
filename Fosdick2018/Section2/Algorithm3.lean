@@ -257,8 +257,8 @@ theorem algorithm3_apply {S : Finset (LoopyMultigraph V)} {G G' : S} (hne : G �
     min_one_div_mul (swapsTo_pos h), Nat.cast_min]
 
 omit [Fintype V] in
-/-- The algorithm of the supplementary materials makes every transition to another graph with at
-least the probability of Algorithm 2 (`alg3_ge_alg2`). The paper calls it more efficient. -/
+/-- **Section 2.4** (`alg3_ge_alg2`). The algorithm of the supplementary materials is more efficient
+than Algorithm 2: it makes every transition to another graph with at least the same probability. -/
 theorem algorithm2_le_algorithm3 {S : Finset (LoopyMultigraph V)} {G G' : S} (hne : G ≠ G') :
     algorithm2 S G G' ≤ algorithm3 S G G' := by
   classical
@@ -284,7 +284,8 @@ theorem isUniformSampler_algorithm3 {S : Finset (LoopyMultigraph V)}
     (hconn : StronglyConnected (vertexGraphOfGraphs k S)) :
     IsUniformSampler (algorithm3 S) := by
   refine isUniformSampler_swapChain hS hne (algorithm3_mem_doublyStochastic S) hconn
-    (fun hM => aperiodic_vertexGraphOfGraphs hS hM hne) (fun G _ u v x y _ => accept3_nonneg G u v x y)
+    (fun hM => aperiodic_vertexGraphOfGraphs hS hM hne)
+    (fun G _ u v x y _ => accept3_nonneg G u v x y)
     (fun G _ u v x y _ => accept3_le_one G u v x y) fun G _ u v x y h hG => ?_
   rw [accept3_eq h hG]
   have h1 : (0 : ℝ) < swapsTo G u v x y := by exact_mod_cast swapsTo_pos h
@@ -293,7 +294,8 @@ theorem isUniformSampler_algorithm3 {S : Finset (LoopyMultigraph V)}
   exact lt_min one_pos (div_pos h2 h1)
 
 /-- **Supplementary materials** (`alg_vertex_complex`). The algorithm samples uniformly from the
-spaces of vertex-labeled simple graphs, multigraphs and loopy multigraphs. -/
+spaces of vertex-labeled simple graphs, multigraphs and loopy multigraphs, for every degree sequence
+that has such graphs. -/
 theorem isUniformSampler_algorithm3_vertexSpace {κ : Kind}
     (hκ : κ = .loopyMultigraph ∨ κ = .multigraph ∨ κ = .simple)
     (h : (vertexSpace κ k).Nonempty) : IsUniformSampler (algorithm3 (vertexSpace κ k)) := by

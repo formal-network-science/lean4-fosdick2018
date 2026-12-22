@@ -127,7 +127,8 @@ theorem fig4a :
   have hf : IsSwapFunction fun (_ : LoopyMultigraph (Fin 3)) _ _ _ _ => (1 : ℝ) :=
     ⟨fun _ _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
   constructor
-  · rw [swapChain_apply_of_ne hf fig4_ne (u := 0) (v := 0) (x := 1) (y := 2) (by decide) (by decide)]
+  · rw [swapChain_apply_of_ne hf fig4_ne (u := 0) (v := 0) (x := 1) (y := 2) (by decide)
+      (by decide)]
     norm_num [show swapsTo fig4G₁ 0 0 1 2 = 2 by decide, show fig4G₁.card = 2 by decide]
   · rw [swapChain_apply_of_ne hf fig4_ne.symm (u := 0) (v := 1) (x := 0) (y := 2) (by decide)
       (by decide)]
@@ -364,7 +365,9 @@ theorem not_isRegularDigraph_ignoring_loops :
 
 /-- **Section 2.4, footnote** (`single_loops_connected`). The space of the graphs that may have
 multiedges and at most one self-loop at each vertex is connected under double edge swaps, for every
-degree sequence (Nishimura 2017, arXiv:1704.01951). -/
+degree sequence (Nishimura 2017, arXiv:1704.01951). The proof extends the argument of Lemmas 2.4 and
+2.10 to this space: each swap brings one graph closer to the other, and Nishimura's removes pairs of
+self-loops instead. -/
 theorem swapsWithin_singleLoops (k : V → ℕ) :
     let S := {G ∈ vertexSpace .loopyMultigraph k | ∀ i, weight G i i ≤ 1}
     ∀ G ∈ S, ∀ H ∈ S, SwapsWithin S G H := by
@@ -459,8 +462,8 @@ theorem swapsWithin_singleLoops (k : V → ℕ) :
 
 /-- **Section 2.4, footnote** (`single_edges_disconnected`). The space of the graphs that may have
 several self-loops at a vertex but only single edges between distinct vertices is disconnected under
-double edge swaps for some degree sequences, such as `{2,2,2}` (Nishimura 2017,
-arXiv:1704.01951). -/
+double edge swaps for some degree sequences, such as `{2,2,2}` (Nishimura 2017, arXiv:1704.01951,
+who gives a criterion). The proof lists the two graphs of this space, which no swap joins. -/
 theorem not_swapsWithin_singleEdges :
     let S := {G ∈ vertexSpace .loopyMultigraph ![2, 2, 2] | ∀ i j, i ≠ j → weight G i j ≤ 1}
     ∃ G ∈ S, ∃ H ∈ S, ¬ SwapsWithin S G H := by
@@ -471,7 +474,8 @@ theorem not_swapsWithin_singleEdges :
     decide +kernel
   refine ⟨{s(0, 1), s(1, 2), s(2, 0)}, by rw [hS]; simp, {s(0, 0), s(1, 1), s(2, 2)},
     by rw [hS]; simp, fun h => ?_⟩
-  have key : ∀ F, SwapsWithin S {s(0, 1), s(1, 2), s(2, 0)} F → F = {s(0, 1), s(1, 2), s(2, 0)} := by
+  have key : ∀ F, SwapsWithin S {s(0, 1), s(1, 2), s(2, 0)} F →
+      F = {s(0, 1), s(1, 2), s(2, 0)} := by
     intro F hF
     induction hF with
     | refl => rfl

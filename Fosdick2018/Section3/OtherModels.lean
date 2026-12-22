@@ -4,6 +4,7 @@ public import Fosdick2018.Basic.Algebra.BigOperators
 public import Fosdick2018.Graph.Adjacency
 public import Fosdick2018.Section1.Asymptotics
 public import Fosdick2018.Section1.Figure1
+public import Fosdick2018.External.Rao1996.Directed
 public import Fosdick2018.Section3.TriangleSearch
 
 /-! # Sections 3.2 to 3.4: directed graphs, weights and other distributions -/
@@ -40,9 +41,11 @@ def IsDirectedSwap (D D' : Finset (V × V)) : Prop :=
   ∃ u v x y, (u, v) ∈ D ∧ (x, y) ∈ D ∧ (u, v) ≠ (x, y) ∧ (u, y) ∉ D ∧ (x, v) ∉ D ∧ u ≠ y ∧ x ≠ v ∧
     D' = (D \ {(u, v), (x, y)}) ∪ {(u, y), (x, v)}
 
-/-- The directed triangle reversal, which reverses the direction of a three-edge cycle. -/
+/-- The directed triangle reversal, which reverses the direction of a three-edge cycle, without
+creating a repeated edge. -/
 def IsTriangleReversal (D D' : Finset (V × V)) : Prop :=
   ∃ u v w, u ≠ v ∧ v ≠ w ∧ w ≠ u ∧ (u, v) ∈ D ∧ (v, w) ∈ D ∧ (w, u) ∈ D ∧
+    (v, u) ∉ D ∧ (w, v) ∉ D ∧ (u, w) ∉ D ∧
     D' = (D \ {(u, v), (v, w), (w, u)}) ∪ {(v, u), (w, v), (u, w)}
 
 /-- **Section 3.2** (`directed_triangle`). Directed double edge swaps do not connect the simple
@@ -64,6 +67,14 @@ theorem directed_triangle :
     exact h u v x y ⟨h1, h2, h3, h4, h5, h6, h7⟩
   · rintro D ⟨u, v, x, y, h1, h2, h3, h4, h5, h6, h7, -⟩
     exact h' u v x y ⟨h1, h2, h3, h4, h5, h6, h7⟩
+
+/-- **Section 3.2** (`directed_connected`). With directed triangle reversals, directed double edge
+swaps transform any simple directed graph into any other with the same out- and in-degrees (Kleitman
+and Wang 1973, Rao, Jana and Bandyopadhyay 1996, LaMar 2011). -/
+theorem directed_connected {D D' : Finset (V × V)} (hD : ∀ a, (a, a) ∉ D) (hD' : ∀ a, (a, a) ∉ D')
+    (hout : ∀ i, outDegree D i = outDegree D' i) (hin : ∀ i, inDegree D i = inDegree D' i) :
+    Relation.ReflTransGen (fun A B => IsDirectedSwap A B ∨ IsTriangleReversal A B) D D' :=
+  External.Rao1996.switching_reversal_connected hD hD' hout hin
 
 end Directed
 
@@ -139,7 +150,9 @@ theorem chungLu_expected_degree {d : V → ℝ} (h0 : ∀ i, 0 ≤ d i) (hpos : 
 
 /-- **Section 5.3, footnote** (`chung_lu_edge`). The expected number of edges between `i` and `j` in
 the Chung–Lu model is `d_i d_j / ∑ d_l`. The condition of the footnote is what makes the weights
-probabilities (`chungLu_expected_degree`). -/
+probabilities (`chungLu_expected_degree`). The footnote says that the expectation over the
+stub-labeled loopy multigraphs is identical, but that one is `k_i k_j / (2M - 1)`
+(`stubExpectation_adjacency`). -/
 theorem chungLu_expected_edge (d : V → ℝ) (i j : V) :
     ∑ E, chungLuProb d E * (if s(i, j) ∈ E then 1 else 0) = d i * d j / ∑ l, d l := by
   exact (sum_prod_ite_mem_one_sub_mul _ s(i, j)).trans (by simp [Sym2.toMultiset])
@@ -268,7 +281,8 @@ theorem oth_weight_mul_weight_sub_one_le {E : LoopyMultigraph (Stub k)} (hE : �
 
 /-- **Section 3.4** (`erased_deletions`). For bounded degree sequences there are only `O(1)`
 deletions: the expected number of the edges that the erased configuration model deletes has a bound
-that depends only on the largest degree (Molloy and Reed 1995). -/
+that depends only on the largest degree. The paper cites Molloy and Reed 1995; the proof here adds
+the expected numbers of self-loops and of pairs of parallel edges. -/
 theorem expected_deletions_le (Δ : ℕ) :
     ∃ C : ℝ, ∀ (n : ℕ) (k : Fin n → ℕ), (∀ i, k i ≤ Δ) → Even (∑ i, k i) →
       (∑ E ∈ stubSpace .loopyMultigraph k,
@@ -644,7 +658,9 @@ theorem oth_HasK4.step {k : Fin 8 → ℕ} (hk : k = ![3, 3, 3, 3, 2, 2, 2, 2])
 /-- **Section 3.4** (`triangles_disconnected`). The space of the simple graphs with a fixed degree
 sequence and a fixed number of triangles can be disconnected even for swaps of three or four edges:
 for the degree sequence `{3,3,3,3,2,2,2,2}` and four triangles, some two graphs of the space are not
-joined by steps in the space that replace at most four edges (Nishimura 2017, arXiv:1704.01951). -/
+joined by steps in the space that replace at most four edges (Nishimura 2017, arXiv:1704.01951, who
+enumerates isomorphism classes). In the proof here a complete graph on the four vertices of degree
+three stays in place in such a step. -/
 theorem triangles_disconnected :
     let S := {G ∈ vertexSpace .simple ![3, 3, 3, 3, 2, 2, 2, 2] | numTriangles G = 4}
     ∃ G ∈ S, ∃ H ∈ S,

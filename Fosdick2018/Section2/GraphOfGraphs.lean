@@ -45,7 +45,8 @@ theorem graphOfGraphs_apply_of_ne {α : Type*} [DecidableEq α] {T : Finset (Loo
   rw [graphOfGraphs, hs]
   split_ifs <;> simp
 
-/-- The edges of a graph of graphs between distinct graphs are reciprocated. -/
+/-- **Section 2.2** (`reciprocated`). The edges of a graph of graphs are reciprocated: it has as
+many from `E` to `E'` as from `E'` to `E`. -/
 theorem graphOfGraphs_symm {α : Type*} [DecidableEq α] (T : Finset (LoopyMultigraph α))
     (E E' : T) : graphOfGraphs T E E' = graphOfGraphs T E' E := by
   classical
@@ -177,6 +178,29 @@ theorem vecMul_uniform_of_mem_doublyStochastic {P : Matrix S S ℝ} (hP : P ∈ 
   rw [Matrix.vecMul, dotProduct, ← Finset.mul_sum, (mem_doublyStochastic_iff_sum.1 hP).2.2 j,
     mul_one]
 
+/-- An irreducible and aperiodic matrix with nonnegative entries is primitive. -/
+theorem isPrimitive_of_aperiodic {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+    {P : Matrix S S ℝ} (h0 : ∀ i j, 0 ≤ P i j) (hirr : P.IsIrreducible) (haper : Aperiodic P) :
+    P.IsPrimitive := by
+  refine (Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one h0).2 ⟨hirr, fun m => ?_⟩
+  rw [Nat.dvd_one]
+  constructor
+  · exact fun h => haper m fun n hn s hs => h n ⟨hn, s, hs⟩
+  · rintro rfl k -; exact one_dvd k
+
+/-- **Section 2.1** (`ergodic`). A Markov chain on a finite set that is irreducible and aperiodic
+has a unique stationary distribution, which describes its long-term behavior: from any initial state
+the distribution of the chain converges to it. -/
+theorem existsUnique_isStationary {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+    {P : Matrix S S ℝ} (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible)
+    (haper : Aperiodic P) :
+    ∃! π : S → ℝ, ((∀ s, 0 ≤ π s) ∧ ∑ s, π s = 1 ∧ Matrix.vecMul π P = π) ∧
+      ∀ s t, Filter.Tendsto (fun N : ℕ => (P ^ N) s t) Filter.atTop (nhds (π t)) := by
+  obtain ⟨π, hπ⟩ := MarkovChain.exists_isStationary hP
+  refine ⟨π, ⟨hπ, fun s t => MarkovChain.tendsto_pow_apply hP
+    (isPrimitive_of_aperiodic (Matrix.mem_rowStochastic_iff_sum.1 hP).1 hirr haper) hπ s t⟩, ?_⟩
+  exact fun π' hπ' => MarkovChain.IsStationary.eq_of_isIrreducible hirr hπ'.1 hπ
+
 /-- **Section 2.1** (`three_conditions`). A Markov chain with a doubly stochastic transition matrix
 that is irreducible and aperiodic has the uniform distribution as its unique stationary
 distribution, and its samples obey the uniform distribution asymptotically. -/
@@ -189,12 +213,7 @@ theorem isUniformSampler_of_doublyStochastic {S : Type*} [Fintype S] [DecidableE
     Matrix.mem_rowStochastic_iff_sum.2 ⟨hP'.1, hP'.2.1⟩
   have hunif : MarkovChain.IsStationary P fun _ => 1 / (Fintype.card S : ℝ) :=
     ⟨fun _ => by positivity, by simp, vecMul_uniform_of_mem_doublyStochastic hP⟩
-  have hprim : P.IsPrimitive := by
-    refine (Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one hP'.1).2 ⟨hirr, fun m => ?_⟩
-    rw [Nat.dvd_one]
-    constructor
-    · exact fun h => haper m fun n hn s hs => h n ⟨hn, s, hs⟩
-    · rintro rfl k -; exact one_dvd k
+  have hprim := isPrimitive_of_aperiodic hP'.1 hirr haper
   refine ⟨hrow, hirr, haper, fun π h0 h1 => ⟨fun h s => ?_, fun h => ?_⟩, fun s t => ?_⟩
   · exact congrFun (MarkovChain.IsStationary.eq_of_isIrreducible hirr ⟨h0, h1, h⟩ hunif) s
   · rw [funext h]; exact hunif.2.2

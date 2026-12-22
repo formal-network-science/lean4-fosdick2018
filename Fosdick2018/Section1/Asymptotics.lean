@@ -126,9 +126,8 @@ theorem mat_four_mul_card_not_simple_le (k : V → ℕ) :
   refine (sum_le_sum fun E hE => ?_).trans (sum_le_sum_of_subset (filter_subset _ _))
   exact mat_four_le_of_not_simple (mem_filter.1 hE).1 (mem_filter.1 hE).2
 
-/-- The first moments of the numbers of self-loops and of pairs of
-parallel edges bound the proportion of the stub-labeled graphs that are not simple
-(`nonsimple_bound`). -/
+/-- The first moments of the numbers of self-loops and of pairs of parallel edges bound the
+proportion of the stub-labeled graphs that are not simple. -/
 theorem nonsimpleProportion_le (heven : Even (∑ i, k i)) (hM : 2 ≤ numEdges k) :
     nonsimpleProportion k ≤ pairSum k / (2 * (2 * numEdges k - 1)) +
       (pairSum k : ℝ) ^ 2 / (4 * (2 * numEdges k - 1) * (2 * numEdges k - 3)) := by
@@ -237,7 +236,7 @@ theorem mat_card_isSwap_simple_le {F : LoopyMultigraph (Stub k)}
     rw [hR₁, hR₁', add_left_injective _ (hR₂.symm.trans hR₂')]
 
 /-- Each stub-labeled simple graph has `∑ C(k_i, 2)` swaps to graphs with a self-loop, and each
-graph with a self-loop has at most `2 (M - 1)` swaps to simple graphs (`nonsimple_lower_bound`). -/
+graph with a self-loop has at most `2 (M - 1)` swaps to simple graphs. -/
 theorem card_simple_mul_le (k : V → ℕ) :
     #(stubSpace .simple k) * ∑ i, (k i).choose 2 ≤
       2 * (numEdges k - 1) *

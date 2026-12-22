@@ -57,8 +57,8 @@ theorem enum_card_aut_ne_zero (G : SimpleGraph V) : (Nat.card (G ≃g G) : ℚ) 
 
 omit [DecidableEq V] in
 /-- **Section 4** (`p_simple`). The number of vertex-labeled simple graphs that correspond to an
-unlabeled graph `G` on `n` vertices is `n! / |Aut(G)|`. The paper describes `|Aut(G)|` itself as the
-number of distinguishable vertex labelings of `G`. -/
+unlabeled graph `G` on `n` vertices is `n! / |Aut(G)|`. This is the number of distinguishable vertex
+labelings of `G`, a description that the paper gives of `|Aut(G)|`. -/
 theorem card_iso (G : SimpleGraph V) :
     (Nat.card {H : SimpleGraph V // Nonempty (G ≃g H)} : ℚ) =
       (Fintype.card V).factorial / Nat.card (G ≃g G) := by

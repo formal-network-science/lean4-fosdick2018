@@ -10,6 +10,7 @@ linear graph. I*, Journal of the Society for Industrial and Applied Mathematics 
   degrees, and the degrees that remain after `v` is joined to them are those of a simple graph.
   `External.Havel1955.Graphical.exists_run`: from the degrees of a simple graph, the algorithm runs to its end.
 - **Use in the paper**: Section 3.1, where the algorithm provides the initial graph of a Markov chain.
-- **Argument**: the exchange argument. Among the simple graphs with the degrees `k`, one in which `v` has the most
-  neighbours among the chosen vertices has them all. The vertex `v` is arbitrary, not one of the largest degree, a
-  form usually credited to D. J. Kleitman and D. L. Wang (1973). The sources were not consulted.
+- **Argument**: the exchange argument, which is Havel's (his Theorem 3). Among the simple graphs with the degrees `k`,
+  one in which `v` has the most neighbours among the chosen vertices has them all. The vertex `v` is arbitrary here, a form
+  usually credited to D. J. Kleitman and D. L. Wang (1973). Havel (Theorem 4) takes a vertex of the smallest degree, and
+  Hakimi (Theorem 5) one of the largest. Hakimi's proof of necessity leaves out the exchange.

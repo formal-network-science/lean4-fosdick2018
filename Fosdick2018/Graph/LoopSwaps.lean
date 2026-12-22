@@ -122,7 +122,8 @@ theorem card_filter_loop [Fintype α] (G : LoopyMultigraph α) (hG : ∀ e ∈ G
         4 * ∑ e ∈ G.toFinset, (G.count e).choose 2 = 4 * ∑ i, (degree G i).choose 2 := by
   have h1 := congrArg Multiset.card (Multiset.filter_add_filter (fun r => r.1.1 = r.2.1)
     (fun r => r.1.2 = r.2.2) (swapQuads G))
-  rw [Multiset.card_add, Multiset.card_add, card_filter_fst_and_snd G hG, card_filter_fst G hG] at h1
+  rw [Multiset.card_add, Multiset.card_add, card_filter_fst_and_snd G hG,
+    card_filter_fst G hG] at h1
   have h2 : ((swapQuads G).filter fun r => r.1.2 = r.2.2).card =
       ∑ i, degree G i * (degree G i - 1) := by
     rw [← card_filter_fst G hG, card_filter_swapQuads_eq_sum G fun p q => p.2 = q.2,

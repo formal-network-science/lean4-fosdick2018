@@ -314,7 +314,8 @@ theorem sum_adjacency_class (G : LoopyMultigraph V) (d d' : ℕ) :
 
 /-- **Section 5.3** (`q_ckk_const`). With all the vertices in one group, equation (6) gives the
 modularity zero, and equation (7) gives the expected number of the edges between vertices of the
-same degree divided by `2M`: the numbers `C_{d,d}` must count twice for (7) to extend (6). -/
+same degree divided by `2M`. It is zero when the numbers `C_{d,d}` count each edge twice, but then
+(7) still differs from (6) for other groups (`modularityGeneric_double`). -/
 theorem modularityGeneric_const {κ : Kind} (hM : 0 < numEdges k) {G : LoopyMultigraph V}
     (hG : G ∈ vertexSpace κ k) :
     modularity k G (fun _ => ()) = 0 ∧
@@ -392,10 +393,78 @@ theorem modularityGeneric_const {κ : Kind} (hM : 0 < numEdges k) {G : LoopyMult
     congr 1
     linarith
 
+/-- The number of edges between two classes of degrees, each edge within a class counted twice, has
+over the stub-labeled loopy multigraphs the expected value that the pairs of vertices add up to. -/
+theorem stubExpectation_degreeClassEdges (heven : Even (∑ i, k i)) (d d' : ℕ) :
+    (if d = d' then 2 else 1) * stubExpectation k (fun G => degreeClassEdges k G d d') =
+      ∑ i with k i = d, ∑ j with k j = d',
+        (if i = j then (k i * (k i - 1) : ℝ) else k i * k j) / (2 * numEdges k - 1) := by
+  simp only [← stubExpectation_adjacency heven]
+  simp only [stubExpectation, ← sum_div]
+  rw [mul_div_assoc']
+  congr 1
+  rw [mul_sum, sum_congr rfl fun i _ => sum_comm, sum_comm]
+  refine sum_congr rfl fun E _ => ?_
+  have h := sum_adjacency_class (k := k) (unlabel E) d d'
+  rw [← Nat.cast_inj (R := ℝ)] at h
+  push_cast at h
+  exact h.symm
+
+/-- **Section 5.3** (`q_ckk_double`). Equation (7) does not extend equation (6), even when the numbers
+`C_{d,d}` count each edge twice. For the degree sequence `{3,3,2,2}`, the graph with the edge `(0,1)`
+and a self-loop at each vertex, and the groups `{0,1}` and `{2,3}`, equation (6) gives `12/25`. With
+the expected numbers of edges over the stub-labeled loopy multigraphs, equation (7) gives `23/30`, and
+`8/15` when `C_{d,d}` counts each edge twice. -/
+theorem modularityGeneric_double :
+    let k : Fin 4 → ℕ := ![3, 3, 2, 2]
+    let G : LoopyMultigraph (Fin 4) := {s(0, 0), s(0, 1), s(1, 1), s(2, 2), s(3, 3)}
+    let g : Fin 4 → Fin 2 := ![0, 0, 1, 1]
+    let C : ℕ → ℕ → ℝ := fun d d' => stubExpectation k fun H => degreeClassEdges k H d d'
+    G ∈ vertexSpace .loopyMultigraph k ∧ modularity k G g = 12 / 25 ∧
+      modularityGeneric k C G g = 23 / 30 ∧
+      modularityGeneric k (fun d d' => (if d = d' then 2 else 1) * C d d') G g = 8 / 15 := by
+  intro k G g C
+  have hM : numEdges k = 5 := by decide
+  have hf3 : ({i | k i = 3} : Finset (Fin 4)) = {0, 1} := by decide
+  have hf2 : ({i | k i = 2} : Finset (Fin 4)) = {2, 3} := by decide
+  have hC3 : C 3 3 = 5 / 3 := by
+    have h := stubExpectation_degreeClassEdges (k := k) (by decide) 3 3
+    rw [hf3, hM] at h
+    norm_num [k] at h
+    simp only [C, k]
+    linarith
+  have hC2 : C 2 2 = 2 / 3 := by
+    have h := stubExpectation_degreeClassEdges (k := k) (by decide) 2 2
+    rw [hf2, hM] at h
+    norm_num [k] at h
+    simp only [C, k]
+    linarith
+  have hn3 : numOfDegree k 3 = 2 := by decide
+  have hn2 : numOfDegree k 2 = 2 := by decide
+  have hA : adjacency G 0 0 = 2 ∧ adjacency G 0 1 = 1 ∧ adjacency G 1 0 = 1 ∧ adjacency G 1 1 = 2 ∧
+      adjacency G 2 2 = 2 ∧ adjacency G 2 3 = 0 ∧ adjacency G 3 2 = 0 ∧ adjacency G 3 3 = 2 := by
+    decide
+  obtain ⟨h00, h01, h10, h11, h22, h23, h32, h33⟩ := hA
+  have hk : k 0 = 3 ∧ k 1 = 3 ∧ k 2 = 2 ∧ k 3 = 2 := by decide
+  have hg : g 0 = 0 ∧ g 1 = 0 ∧ g 2 = 1 ∧ g 3 = 1 := by decide
+  refine ⟨mem_vertexSpace.2 ⟨by decide, allows_loopyMultigraph _⟩, ?_, ?_, ?_⟩
+  · rw [modularity, hM]
+    simp only [Fin.sum_univ_four, h00, h01, h10, h11, h22, h23, h32, h33, hk, hg]
+    norm_num
+  · rw [modularityGeneric, hM]
+    simp only [Fin.sum_univ_four, h00, h01, h10, h11, h22, h23, h32, h33, hk, hg, hn3, hn2, hC3,
+      hC2]
+    norm_num
+  · rw [modularityGeneric, hM]
+    simp only [Fin.sum_univ_four, h00, h01, h10, h11, h22, h23, h32, h33, hk, hg, hn3, hn2, hC3,
+      hC2]
+    norm_num
+
 /-- **Section 5.3** (`simple_expectation`). For bounded degree sequences the expected number of
 edges between two vertices in the space of simple graphs is asymptotically `k_i k_j / 2M`: the
-difference is at most a constant, which depends only on the largest degree, divided by `M²` (Newman
-2010). -/
+difference is at most a constant, which depends only on the largest degree, divided by `M²`. The
+paper cites Newman 2010; the proof here counts the switchings between the simple graphs with the
+edge `(i,j)` and those without it. -/
 theorem mean_weight_simple (Δ : ℕ) :
     ∃ C : ℝ, ∀ (n : ℕ) (k : Fin n → ℕ), (∀ i, k i ≤ Δ) → (vertexSpace .simple k).Nonempty →
       ∀ i j, i ≠ j →

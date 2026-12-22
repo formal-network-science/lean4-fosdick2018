@@ -129,4 +129,24 @@ theorem card_inter_lt {u v x y : α} (h : s(u, v) ∈ H - G) (hP : {s(u, x), s(v
 
 end Paths
 
+/-! ### Vertices joined by a path of edges -/
+
+section Joined
+
+variable {W : Type*} {G H : LoopyMultigraph W} {i j : W}
+
+theorem joined_symm (h : Joined G i j) : Joined G j i := by
+  induction h with
+  | refl => exact .refl
+  | tail _ hab ih => exact .head (Sym2.eq_swap ▸ hab) ih
+
+/-- When `H` joins the ends of every edge of `G`, it joins the vertices that `G` joins. -/
+theorem joined_of_edges (h : ∀ a b, s(a, b) ∈ G → Joined H a b) (hij : Joined G i j) :
+    Joined H i j := by
+  induction hij with
+  | refl => exact .refl
+  | tail _ hab ih => exact ih.trans (h _ _ hab)
+
+end Joined
+
 end Fosdick2018

@@ -27,6 +27,34 @@ theorem stubSpace_nonempty {κ : Kind} (h : (vertexSpace κ k).Nonempty) :
   obtain ⟨E, hE, rfl⟩ := exists_unlabel (mem_vertexSpace.1 hG).1
   exact ⟨E, mem_stubSpace.2 ⟨hE, (mem_vertexSpace.1 hG).2⟩⟩
 
+/-- An edge between two vertex-labeled graphs is a double edge swap. -/
+theorem isSwap_of_vertexGraphOfGraphs_pos {S : Finset (LoopyMultigraph V)} {A B : S} (hne : A ≠ B)
+    (h : 0 < vertexGraphOfGraphs k S A B) : IsSwap A.1 B.1 := by
+  rw [vertexGraphOfGraphs_apply_of_ne hne] at h
+  obtain ⟨E, hE, h1⟩ := exists_ne_zero_of_sum_ne_zero h.ne'
+  obtain ⟨F, hF⟩ := Set.nonempty_of_ncard_ne_zero h1
+  have h3 := (id hF : _ ∧ _).1.unlabel
+  rwa [(mem_filter.1 hE).2, (id hF : _ ∧ _).2] at h3
+
+/-- The graph of the stub-labeled graphs of a space is strongly connected if and only if the graph
+of its vertex-labeled graphs is. -/
+theorem stronglyConnected_stubLabeled_iff_vertex {S : Finset (LoopyMultigraph V)}
+    (hS : S ⊆ vertexSpace .loopyMultigraph k) :
+    StronglyConnected (graphOfGraphs (stubLabeled k S)) ↔
+      StronglyConnected (vertexGraphOfGraphs k S) := by
+  refine ⟨stronglyConnected_vertexGraphOfGraphs hS, fun h => ?_⟩
+  refine (stronglyConnected_stubLabeled_iff hS).2 fun G hG H hH => ?_
+  have key : ∀ F : S, Relation.ReflTransGen (fun a b => 0 < vertexGraphOfGraphs k S a b) ⟨G, hG⟩ F →
+      SwapsWithin S G F := by
+    intro F hF
+    induction hF with
+    | refl => exact .refl
+    | @tail A B _ hAB ih =>
+      by_cases hne : A = B
+      · exact hne ▸ ih
+      · exact ih.tail ⟨isSwap_of_vertexGraphOfGraphs_pos hne hAB, B.2⟩
+  exact key ⟨H, hH⟩ (h _ _)
+
 /-- A space with a graph all of whose swaps leave it unchanged or leave the space, and with another
 graph, is not connected. -/
 theorem not_stronglyConnected_of_isolated {S : Finset (LoopyMultigraph V)}
@@ -42,13 +70,7 @@ theorem not_stronglyConnected_of_isolated {S : Finset (LoopyMultigraph V)}
     | @tail A B _ hAB ih =>
       subst ih
       by_contra hB
-      rw [vertexGraphOfGraphs_apply_of_ne (Ne.symm hB)] at hAB
-      obtain ⟨E, hE, h1⟩ := exists_ne_zero_of_sum_ne_zero hAB.ne'
-      obtain ⟨F, hF⟩ := Set.nonempty_of_ncard_ne_zero h1
-      have h2 : IsSwap G B.1 := by
-        have h3 := (id hF : _ ∧ _).1.unlabel
-        rw [(mem_filter.1 hE).2, (id hF : _ ∧ _).2] at h3
-        exact h3
+      have h2 : IsSwap G B.1 := isSwap_of_vertexGraphOfGraphs_pos (Ne.symm hB) hAB
       exact (h _ h2).elim (fun h3 => hB (Subtype.ext h3.symm)) fun h3 => h3 B.2
   exact hne (Subtype.ext_iff.1 (key ⟨H, hH⟩ (hconn _ _))).symm
 
@@ -60,8 +82,9 @@ theorem loopy_two_two_two :
   rw [vertexSpace_eq_filter]
   decide +kernel
 
-/-- **Section 3.2** (`loopy_two_two_two_multiedge`). On both graphs every double edge swap creates a
-multiedge, so that the space of loopy graphs is not connected, whether stub- or vertex-labeled. -/
+/-- **Section 3.2** (`loopy_two_two_two_multiedge`). On both loopy graphs with the degree sequence
+`{2,2,2}` every double edge swap that changes the graph creates a multiedge, so that this space of
+loopy graphs is not connected, whether stub- or vertex-labeled. -/
 theorem not_stronglyConnected_two_two_two :
     (∀ G ∈ vertexSpace .loopy ![2, 2, 2], ∀ H, IsSwap G H → G = H ∨ ¬ H.Nodup) ∧
       ¬ StronglyConnected (vertexGraphOfGraphs ![2, 2, 2] (vertexSpace .loopy ![2, 2, 2])) ∧
@@ -275,10 +298,9 @@ theorem not_stronglyConnected_of_clique {S : LoopyMultigraph V} (hS : S ∈ vert
       rwa [Sym2.eq_swap (a := v), Sym2.eq_swap (a := y)]
     · exact key h hvx huy hux hF'
 
-/-- **Section 3.2** (`loopy_exceptions`). For at least three positive degrees the two exceptions are
-necessary: these are exactly the degree sequences of simple graphs whose space of loopy graphs is
-not connected. -/
-theorem loopy_disconnected_iff (hgraph : (vertexSpace .simple k).Nonempty) :
+/-- For at least three positive degrees the two exceptions of the connectivity of the loopy graphs
+are necessary, for the vertex-labeled graphs. -/
+theorem loopy_disconnected_iff_vertex (hgraph : (vertexSpace .simple k).Nonempty) :
     ¬ StronglyConnected (vertexGraphOfGraphs k (vertexSpace .loopy k)) ↔
       3 ≤ #{j | 0 < k j} ∧
         ((∀ i, 0 < k i → k i = 2) ∨ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) := by
@@ -306,18 +328,36 @@ theorem loopy_disconnected_iff (hgraph : (vertexSpace .simple k).Nonempty) :
     · exact not_stronglyConnected_of_two hS h3 h2
     · exact not_stronglyConnected_of_clique hS h3 hc
 
+/-- **Section 3.2** (`loopy_exceptions`). For at least three positive degrees the two exceptions are
+necessary: these are exactly the degree sequences of simple graphs whose space of loopy graphs is
+not connected, whether stub- or vertex-labeled. -/
+theorem loopy_disconnected_iff (hgraph : (vertexSpace .simple k).Nonempty) :
+    (¬ StronglyConnected (graphOfGraphs (stubSpace .loopy k)) ↔
+      3 ≤ #{j | 0 < k j} ∧
+        ((∀ i, 0 < k i → k i = 2) ∨ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j})) ∧
+    (¬ StronglyConnected (vertexGraphOfGraphs k (vertexSpace .loopy k)) ↔
+      3 ≤ #{j | 0 < k j} ∧
+        ((∀ i, 0 < k i → k i = 2) ∨ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j})) := by
+  have hv := loopy_disconnected_iff_vertex hgraph
+  refine ⟨?_, hv⟩
+  rw [← hv]
+  exact not_congr (stronglyConnected_stubLabeled_iff_vertex (vertexSpace_subset _ k))
+
 /-- **Section 3.2** (`loopy_disconnected_zero`). The degree sequence `{2,2,2,0}` can wire a simple
 graph and is not constant, and its space of loopy graphs is not connected. -/
 theorem loopy_disconnected_zero :
     (vertexSpace .simple ![2, 2, 2, 0]).Nonempty ∧
+      ¬ StronglyConnected (graphOfGraphs (stubSpace .loopy ![2, 2, 2, 0])) ∧
       ¬ StronglyConnected
         (vertexGraphOfGraphs ![2, 2, 2, 0] (vertexSpace .loopy ![2, 2, 2, 0])) := by
   have h : (vertexSpace .simple ![2, 2, 2, 0]).Nonempty :=
     ⟨{s(0, 1), s(1, 2), s(2, 0)}, mem_vertexSpace.2 ⟨by decide, allows_simple.2 (by decide)⟩⟩
-  exact ⟨h, (loopy_disconnected_iff h).2 ⟨by decide, .inl (by decide)⟩⟩
+  have h' := loopy_disconnected_iff h
+  exact ⟨h, h'.1.2 ⟨by decide, .inl (by decide)⟩, h'.2.2 ⟨by decide, .inl (by decide)⟩⟩
 
 /-- **Section 5.1, footnote** (`loopy_algorithms`). When the space of loopy graphs is connected
-under double edge swaps, the algorithms of Section 2 sample uniformly from it. -/
+under double edge swaps, because the positive degrees are neither all two nor those of a clique, the
+algorithms of Section 2 sample uniformly from it. -/
 theorem isUniformSampler_loopy (hgraph : (vertexSpace .simple k).Nonempty)
     (htwo : ¬ ∀ i, 0 < k i → k i = 2) (hclique : ¬ ∀ i, 0 < k i → k i + 1 = #{j | 0 < k j}) :
     IsUniformSampler (algorithm1 (stubSpace .loopy k)) ∧
@@ -468,7 +508,9 @@ theorem algorithm2_pos {S : Finset (LoopyMultigraph V)} (hS : S ⊆ vertexSpace 
     (fun _ _ _ _ _ _ h _ => accept2_pos h) (randomWalk_vertexGraphOfGraphs hS hM ▸ h)
 
 /-- **Section 3.2** (`triangle_loop_vertex`). Algorithm 2, modified to make a triangle-loop swap
-occasionally, samples uniformly from the vertex-labeled loopy graphs, for every degree sequence. -/
+occasionally, samples uniformly from the vertex-labeled loopy graphs, for every degree sequence. In
+the source (Nishimura 2018, arXiv:1701.04888, Algorithm 2) the acceptance factor `1/2` of a swap with
+a self-loop, which vertex-labeled graphs need, has the condition of the stub-labeled ones. -/
 theorem isUniformSampler_triangleLoop_vertex {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1)
     (hne : (vertexSpace .loopy k).Nonempty) :
     IsUniformSampler ((1 - ε) • algorithm2 (vertexSpace .loopy k) +
@@ -506,7 +548,10 @@ theorem isUniformSampler_triangleLoop_vertex {ε : ℝ} (h0 : 0 < ε) (h1 : ε <
     exact card_vertexSpace_eq_one (vertexSpace_subset _ k) (by omega) hne
 
 /-- **Section 3.2** (`triangle_loop_stub`). Algorithm 1, modified to make a triangle-loop swap
-occasionally, samples uniformly from the stub-labeled loopy graphs, for every degree sequence. -/
+occasionally, samples uniformly from the stub-labeled loopy graphs, for every degree sequence. Three
+self-loops become one of eight stub-labeled triangles, and a triangle becomes them in one way, so a
+triangle-loop swap is accepted with probability `1/8` here; the source (Nishimura 2018,
+arXiv:1701.04888, Algorithm 2) has no such factor. -/
 theorem isUniformSampler_triangleLoop_stub {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1)
     (hne : (stubSpace .loopy k).Nonempty) :
     IsUniformSampler ((1 - ε) • algorithm1 (stubSpace .loopy k) +

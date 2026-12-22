@@ -33,8 +33,8 @@ theorem isSymm_iff_existsUnique_weight (A : Matrix V V ℕ) :
     ext i j
     exact weight_comm G j i
 
-/-- The degree of a vertex is the sum of its row of the adjacency matrix, its self-loops counted
-twice (`degree_row`). -/
+/-- **Section 1.2** (`degree_row`). The degree of a vertex is the sum of its row of the adjacency
+matrix, its self-loops counted twice. -/
 theorem degree_eq_sum_weight (G : LoopyMultigraph V) (i : V) :
     degree G i = ∑ j, weight G i j + weight G i i :=
   degree_eq_sum G i
