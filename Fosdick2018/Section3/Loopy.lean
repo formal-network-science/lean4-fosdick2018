@@ -355,10 +355,10 @@ theorem loopy_disconnected_zero :
   have h' := loopy_disconnected_iff h
   exact ⟨h, h'.1.2 ⟨by decide, .inl (by decide)⟩, h'.2.2 ⟨by decide, .inl (by decide)⟩⟩
 
-/-- **Section 3.2** (`loopy_disconnected_nongraphical`). The degree sequences that no simple graph
-has may have loopy graphs, and among them there are further exceptions: with the degrees
-`{5,3,3,3}` no double edge swap leads from the graph with a self-loop at the first vertex only to
-another loopy graph. -/
+/-- **Section 3.2** (`loopy_disconnected_nongraphical`). No simple graph has the degrees
+`{5,3,3,3}`, and their space of loopy graphs is not connected, whether stub- or vertex-labeled: the
+graph whose only self-loop is at the first vertex cannot be changed into another loopy graph by a
+double edge swap. -/
 theorem loopy_disconnected_nongraphical :
     ¬ (vertexSpace .simple ![5, 3, 3, 3]).Nonempty ∧
       ¬ StronglyConnected (graphOfGraphs (stubSpace .loopy ![5, 3, 3, 3])) ∧

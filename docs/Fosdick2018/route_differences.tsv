@@ -23,7 +23,7 @@ stub_regular	+stub_regular_any	the argument of the paper, made once for every su
 stub_aperiodic	+stub_aperiodic_any	the argument of the paper, made once for every subspace
 stub_multi_noloops_connected	-stub_multi_connected	the paper adjusts the argument of Lemma 2.4, not its statement: the lemmas on one swap that brings two graphs closer are used by both
 vertex_conn	+vertex_conn_any	the argument of the paper, made once for every subspace
-vertex_aperiodic_any	-stub_aperiodic_any	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the self-loops and cycles of those proofs are a lemma of their own (exists_cycles), which both use
+vertex_aperiodic_any	-stub_aperiodic_any	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the self-loops and cycles of those proofs are a separate lemma (exists_cycles), which the vertex-labeled case uses
 vertex_aperiodic_s	-stub_aperiodic	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the general claim holds them
 vertex_aperiodic_s	-stub_multi_aperiodic	the paper applies the proofs of Lemmas 2.5 and 2.9, not their statements: the general claim holds them
 vertex_aperiodic_s	+vertex_aperiodic_any	the argument of the paper, made once for every subspace

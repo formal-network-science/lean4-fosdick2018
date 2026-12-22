@@ -353,11 +353,12 @@ theorem mem_threePaths_swap {G : LoopyMultigraph V} {a b c d : V}
     or_false, not_or, not_false_eq_true, List.nodup_nil, and_true]
   exact ⟨⟨⟨hac, hab, had⟩, ⟨Ne.symm hbc, hcd⟩, hbd⟩, h6, h8, Multiset.mem_of_mem_erase h7⟩
 
-/-- **Section 3.2** (`flipper_uniform`). A 3-Flipper chain that proposes every path with the same
-probability in every graph has the uniform distribution as a stationary distribution, on every space
-of graphs, also when it occasionally makes a step of another chain with a doubly stochastic matrix
-`B`, such as one with the bowtie swap. This is the correct form of the statement of the paper, whose
-chain selects a path uniformly among those of the graph (`flipper_not_uniform`). -/
+/-- **Section 3.2** (`flipper_uniform`). The 3-Flipper chain that draws four vertices uniformly at
+random (`flipperChainFixed`), and so proposes every path with the same probability in every graph,
+has the uniform distribution as a stationary distribution, on every space of graphs, also when it
+occasionally makes a step of another chain with a doubly stochastic matrix `B`, such as one with the
+bowtie swap. For `k = 3` this is a correct form of the statement of the paper, whose chain selects a
+path uniformly among those of the graph (`flipper_not_uniform`). -/
 theorem flipper_uniform [Nonempty V] {T : Finset (LoopyMultigraph V)} {B : Matrix T T ℝ}
     (hB : B ∈ doublyStochastic ℝ T) {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
     Matrix.vecMul (fun _ => 1 / (#T : ℝ)) ((1 - ε) • flipperChainFixed T + ε • B) =
