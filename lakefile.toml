@@ -1,0 +1,53 @@
+name = "Fosdick2018"
+version = "0.1.0"
+keywords = ["math", "network-science"]
+description = "A Lean 4 formalization of Fosdick, Larremore, Nishimura, Ugander 2018, Configuring Random Graph Models with Fixed Degree Sequences"
+defaultTargets = ["Fosdick2018", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The root of the collection: the shared library of network science.
+[[require]]
+name = "NetworkScience"
+git = "https://github.com/formal-network-science/lean4-netsci"
+rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+
+# The hub of this paper: Network generation.
+[[require]]
+name = "NetSciNetworkGeneration"
+git = "https://github.com/formal-network-science/lean4-netsci-network-generation"
+rev = "d28539bd951022c917f5a73ca580a694e266e930"
+
+# Peixoto 2012, which this paper builds on.
+[[require]]
+name = "Peixoto2012"
+git = "https://github.com/formal-network-science/lean4-peixoto2012"
+rev = "3cc24a9f07591f6a3145a044a63b229dfe99e604"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# Every module of the project is in Fosdick2018/, but its Challenge and its Solution, which are in
+# palomar/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
+# directory, or a root whose file, does not exist.
+
+# The paper's library, in the namespace Fosdick2018: general mathematics in Fosdick2018/Basic/, the
+# results the paper cites in Fosdick2018/External/, the definitions of the Challenge in
+# Fosdick2018/Defs.lean, and the paper's sections.
+[[lean_lib]]
+name = "Fosdick2018"
+globs = ["Fosdick2018.+"]
+
+# The paper's Challenge and Solution, the modules Fosdick2018.Challenge and Fosdick2018.Solution of
+# the source directory palomar/ (Comparator: palomar/Fosdick2018/comparator.json). Declared last:
+# Lake gives a module to the last library whose patterns match it, and the glob above matches
+# these names when the paper's name is the root.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Fosdick2018.Challenge", "Fosdick2018.Solution"]
