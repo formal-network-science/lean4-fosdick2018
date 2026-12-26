@@ -13,19 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of this paper: Network generation.
 [[require]]
 name = "NetSciNetworkGeneration"
 git = "https://github.com/formal-network-science/lean4-netsci-network-generation"
-rev = "d28539bd951022c917f5a73ca580a694e266e930"
+rev = "73a4ab2bdd7953ebef80fadeac1a04321978cfdf"
 
-# Peixoto 2012, which this paper builds on.
+# Finite Markov chains: the convergence to the stationary distribution.
 [[require]]
-name = "Peixoto2012"
-git = "https://github.com/formal-network-science/lean4-peixoto2012"
-rev = "3cc24a9f07591f6a3145a044a63b229dfe99e604"
+name = "MarkovChains"
+git = "https://github.com/vltanh/lean4-markov-chains"
+rev = "0b2fef5ed2b7a675eba63ae77f493dd18f78d25d"
 
 [[require]]
 name = "mathlib"

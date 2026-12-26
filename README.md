@@ -88,11 +88,10 @@ how they are organized differently is in Section 7 there.
 - [Mathlib](https://github.com/leanprover-community/mathlib4) `v4.37.0-rc1`.
 - [lean4-markov-chains](https://github.com/vltanh/lean4-markov-chains), for the convergence of an irreducible and aperiodic
   chain to its stationary distribution.
-- [lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012), for the theorem that double edge swaps
-  connect the simple graphs with given degrees.
-- [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) and
-  [lean4-netsci-network-generation](https://github.com/formal-network-science/lean4-netsci-network-generation), the shared
-  libraries of the collection.
+- [lean4-netsci](https://github.com/formal-network-science/lean4-netsci), the root library of the collection, for
+  multigraphs, the theorem that double edge swaps connect the simple graphs with given degrees, and irreducible matrices.
+- [lean4-netsci-network-generation](https://github.com/formal-network-science/lean4-netsci-network-generation), the
+  library of the hub.
 
 ## Palomar
 
@@ -120,7 +119,7 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 | Path | Contents |
 | --- | --- |
 | [`Fosdick2018/`](Fosdick2018) | the paper's library: `Defs` (the definitions of the Challenge), `Graph/` (loopy multigraphs, double edge swaps, stub labelings, paths of swaps), and `Section1/` to `Section5/` |
-| [`Fosdick2018/Basic/`](Fosdick2018/Basic) | general mathematics: positive entries of matrix powers, sums over subsets |
+| [`Fosdick2018/Basic/`](Fosdick2018/Basic) | general mathematics: sums over subsets |
 | [`Fosdick2018/External/`](Fosdick2018/External) | the results that the paper cites, by source |
 | [`palomar/Fosdick2018/`](palomar/Fosdick2018) | the Palomar submission |
 | [`docs/Fosdick2018/`](docs/Fosdick2018) | the report, the credits, the routes of the proofs and their differences |

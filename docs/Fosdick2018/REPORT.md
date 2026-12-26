@@ -47,8 +47,8 @@ graph, not be skipped, when multiedges are allowed) and E4 (the acceptance ratio
 
 | Result | Where the paper uses it | Source | Theorem | Argument |
 | --- | --- | --- | --- | --- |
-| double edge swaps connect the simple graphs with given degrees | Lemma 2.11 | Taylor 1981, and the other works that the lemma names | [`External.Taylor1981.switching_connected`](https://github.com/formal-network-science/lean4-peixoto2012/blob/3cc24a9f07591f6a3145a044a63b229dfe99e604/Peixoto2012/External/Taylor1981/Basic.lean#L315) | the theorem of [lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012), by an exchange argument |
-| they connect the connected simple graphs with given degrees | Section 3.2 | Taylor 1981; Bienstock and Günlük 1994 | [`External.Taylor1981.connected_switching_connected`](../../Fosdick2018/External/Taylor1981/Connected.lean#L635) | an argument of this formalization: induction on the number of vertices, at a vertex of the smallest degree |
+| double edge swaps connect the simple graphs with given degrees | Lemma 2.11 | Taylor 1981, and the other works that the lemma names | [`SimpleGraph.reflTransGen_switchStep`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Combinatorics/SimpleGraph/Switching.lean#L321) | the theorem of [lean4-netsci](https://github.com/formal-network-science/lean4-netsci), the root library, by an exchange argument |
+| they connect the connected simple graphs with given degrees | Section 3.2 | Taylor 1981; Bienstock and Günlük 1994 | [`External.Taylor1981.connected_switching_connected`](../../Fosdick2018/External/Taylor1981/Connected.lean#L637) | an argument of this formalization: induction on the number of vertices, at a vertex of the smallest degree |
 | they connect the simple directed graphs with given in- and out-degrees, together with the reversals of directed triangles | Section 3.2 | Rao, Jana and Bandyopadhyay 1996; Kleitman and Wang 1973; LaMar 2011 | [`External.Rao1996.switching_reversal_connected`](../../Fosdick2018/External/Rao1996/Directed.lean#L389) | an argument of this formalization: closed walks in the difference of the adjacency matrices |
 | the Havel-Hakimi algorithm | Section 3.1 | Havel 1955; Hakimi 1962 | [`External.Havel1955.graphical_iff_reduce`](../../Fosdick2018/External/Havel1955/Basic.lean#L228), [`External.Havel1955.Graphical.exists_run`](../../Fosdick2018/External/Havel1955/Basic.lean#L266) | Havel's exchange argument, at an arbitrary vertex |
 | double edge swaps connect the loopy graphs whose degrees are those of a simple graph, apart from two exceptions | Section 3.2 | Nishimura 2018 | [`External.Nishimura2018.connected_doubleSwaps`](../../Fosdick2018/External/Nishimura2018/DoubleSwaps.lean#L279) | an argument of this formalization: each triangle-loop swap is replaced by double edge swaps, with an inequality of Erdős-Gallai type |
@@ -63,7 +63,7 @@ Günlük, of Rao and coauthors, of Kleitman and Wang and of LaMar were not consu
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| an irreducible and aperiodic Markov chain on a finite set converges to its unique stationary distribution | Section 2.1 | [`existsUnique_isStationary`](../../Fosdick2018/Section2/GraphOfGraphs.lean#L194), from [`MarkovChain.exists_isStationary`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Stationary/Basic.lean#L43), [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Basic.lean#L44) and [`MarkovChain.IsStationary.eq_of_isIrreducible`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Stationary/Basic.lean#L75) of [lean4-markov-chains](https://github.com/vltanh/lean4-markov-chains) |
+| an irreducible and aperiodic Markov chain on a finite set converges to its unique stationary distribution | Section 2.1 | [`existsUnique_isStationary`](../../Fosdick2018/Section2/GraphOfGraphs.lean#L195), from [`MarkovChain.exists_isStationary`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Stationary/Basic.lean#L43), [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Basic.lean#L44) and [`MarkovChain.IsStationary.eq_of_isIrreducible`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Stationary/Basic.lean#L75) of [lean4-markov-chains](https://github.com/vltanh/lean4-markov-chains) |
 | the orbit and stabilizer count behind `n! / \|Aut(G)\|` | Section 4 | [`card_iso`](../../Fosdick2018/Section4/Unlabeled.lean#L62) |
 
 ### Claims that the paper takes from other works, proved in the paper's library
@@ -390,7 +390,7 @@ its stationary distribution.
 
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
-| Section 2.1, the three conditions | [`existsUnique_isStationary`](../../Fosdick2018/Section2/GraphOfGraphs.lean#L194), [`isUniformSampler_of_doublyStochastic`](../../Fosdick2018/Section2/GraphOfGraphs.lean#L210), [`isUniformSampler_randomWalk`](../../Fosdick2018/Section2/Algorithm1.lean#L46) | Markov chains |
+| Section 2.1, the three conditions | [`existsUnique_isStationary`](../../Fosdick2018/Section2/GraphOfGraphs.lean#L195), [`isUniformSampler_of_doublyStochastic`](../../Fosdick2018/Section2/GraphOfGraphs.lean#L211), [`isUniformSampler_randomWalk`](../../Fosdick2018/Section2/Algorithm1.lean#L46) | Markov chains |
 | Theorem 2.6 | [`theorem2_6`](../../Fosdick2018/Section2/Algorithm1.lean#L131) | Markov chains |
 | Lemma 2.11 | [`lemma2_11`](../../Fosdick2018/Section2/Connected.lean#L369) | Taylor, simple graphs |
 | Theorem 2.12 | [`theorem2_12`](../../Fosdick2018/Section2/Algorithm1.lean#L152) | Markov chains; Taylor, simple graphs |
@@ -565,7 +565,7 @@ used, and they were surveyed from their public descriptions.
   interchanges of matrices of zeros and ones.
 - Lean, [jbaggett/realization_graphs_lean](https://github.com/jbaggett/realization_graphs_lean): cycles through all the simple graphs with given degrees by switchings, with results of Ryser,
   Barrus and Brualdi assumed.
-- Lean, [lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012): the connectivity of the simple graphs with given degrees, used here (Section 2).
+- Lean, [lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012): the sampler that swaps the end points of two edges is ergodic, from the same theorem on the simple graphs with given degrees as here (Section 2).
 
 ## 11. What's next
 
@@ -597,8 +597,8 @@ used, and they were surveyed from their public descriptions.
 
 - [`Fosdick2018/Graph/`](../../Fosdick2018/Graph) has the loopy multigraphs with their degrees, double edge swaps, stub labelings and paths of swaps. Other papers on graphs with given degrees and on their
   chains could use it, and it would then move to the library of the hub.
-- [`Fosdick2018/Basic/`](../../Fosdick2018/Basic) holds material for Mathlib: the positive entries of powers of a nonnegative matrix and their relation to irreducibility, and sums over the subsets of a finite
-  set with a product weight. It depends on Mathlib only.
+- [`Fosdick2018/Basic/`](../../Fosdick2018/Basic) holds material for Mathlib: sums over the subsets of a finite set with a product weight. It depends on
+  Mathlib only.
 - [`Fosdick2018/External/`](../../Fosdick2018/External) can serve formalizations that cite Taylor, Havel, Hakimi or Nishimura, and those of chains on directed graphs. The sources of the connectivity for connected and for directed
   graphs could not be consulted, and their own arguments remain to be formalized.
 - The mixing time of Diaconis and Holmes is a bound for one of the paper's chains. It needs the representation theory of the symmetric group, part of which is in the formalization of Robertson's preprint (Section 10), or a

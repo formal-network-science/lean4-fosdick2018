@@ -1,7 +1,7 @@
 module
 
 public import Fosdick2018.External.Nishimura2018.Basic
-public import Peixoto2012.External.Taylor1981.Basic
+public import NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
 
 /-! # Double edge swaps and triangle-loop swaps connect the loopy graphs -/
 
@@ -31,11 +31,11 @@ theorem nish_mk_mem_addLoops {D : Finset (Sym2 V)} {A : SimpleGraph V} {i j : V}
 
 /-- A switching of simple graphs is a double edge swap of the graphs with added self-loops. -/
 theorem nish_doubleSwap_of_switchStep {D : Finset (Sym2 V)} (hD : ∀ e ∈ D, e.IsDiag)
-    {A B : SimpleGraph V} (h : External.Taylor1981.SwitchStep A B) :
+    {A B : SimpleGraph V} (h : SimpleGraph.SwitchStep A B) :
     DoubleSwap (nish_addLoops D A) (nish_addLoops D B) := by
   obtain ⟨u, v, x, y, h⟩ := h
-  obtain ⟨n1, n2, n3, n4, n5, n6⟩ := External.Taylor1981.samp_isSwitching_ne h
-  have hadj := External.Taylor1981.samp_isSwitching_adj h
+  obtain ⟨n1, n2, n3, n4, n5, n6⟩ := h.ne
+  have hadj := h.adj_iff
   obtain ⟨huv, hxy, -, -, huy, hxv, hne, -⟩ := h
   have hD' : ∀ {a b : V}, a ≠ b → s(a, b) ∉ D := fun hab hmem => hab (hD _ hmem)
   have hvx : ¬ A.Adj v x := fun e => hxv e.symm
@@ -87,7 +87,7 @@ theorem nish_connected_of_loops {G H : Finset (Sym2 V)} (h : ∀ i, degree G i =
       omega
     · rw [erase_eq_of_notMem fun e => hi (nish_mem_nbr.1 e)]
       simp [hi]
-  have hpath := External.Taylor1981.switching_connected
+  have hpath := SimpleGraph.reflTransGen_switchStep
     (SimpleGraph.fromEdgeSet (G : Set (Sym2 V))) (SimpleGraph.fromEdgeSet (H : Set (Sym2 V)))
     fun i => by
       have h1 := h i

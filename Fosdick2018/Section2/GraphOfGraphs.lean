@@ -1,8 +1,8 @@
 module
 
-public import Fosdick2018.Basic.LinearAlgebra.MatrixPositive
 public import Fosdick2018.Graph.Swaps
 public import MarkovChains
+public import NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
 
 /-! # Section 2.1: Markov chains on graphs of graphs
 
@@ -153,6 +153,7 @@ theorem Aperiodic.mono {R R' : Type*} [CommSemiring R] [LinearOrder R] [IsStrict
     (h : ∀ i j, 0 < A i j → 0 < B i j) (haper : Aperiodic A) : Aperiodic B :=
   fun d hd => haper d fun n hn s hs => hd n hn s (Matrix.pow_apply_pos_map id hA hB h hs)
 
+set_option linter.unusedSectionVars false in
 /-- **Condition (ii)** (`condition_connected`). When each vertex has an outgoing edge, the random
 walk is irreducible if and only if the graph is strongly connected. -/
 theorem isIrreducible_randomWalk_iff {W : Matrix S S ℕ} (hW : ∀ s, 0 < ∑ t, W s t) :

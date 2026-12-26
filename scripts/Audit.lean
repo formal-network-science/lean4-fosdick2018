@@ -10,38 +10,32 @@ public meta import Lean.DocString
 --   { find Fosdick2018 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 import all NetworkScience
+import all NetworkScience.ForMathlib.Algebra.BigOperators.DyadSum
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
+import all NetworkScience.ForMathlib.Analysis.GeneralizedIterativeScaling
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
 import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.SupEdge
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
+import all NetworkScience.ForMathlib.Data.Multiset.MapEq
+import all NetworkScience.ForMathlib.Data.Nat.DigitsUnique
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Spectrum
 import all NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import all NetworkScience.ForMathlib.Order.EventuallyConst
+import all NetworkScience.ForMathlib.Probability.Binomial
+import all NetworkScience.ForMathlib.Probability.ChiSquared
+import all NetworkScience.ForMathlib.Probability.FiniteExponentialFamily
 import all NetworkScience.ForMathlib.Probability.Poisson
 import all NetworkScience.ForMathlib.Probability.PoissonSplitting
+import all NetworkScience.ForMathlib.Probability.SetBernoulli
 import all NetworkScience.Multigraph.Basic
 import all NetworkScience.Multigraph.Blocks
 import all NetworkScience.Multigraph.Configuration
 import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
-import all NetSciCommunityDetection
 import all NetSciNetworkGeneration
-import all NetSciSbm
-import all NetSciSbm.Count.Basic
-import all NetSciSbm.Count.Configurations
-import all NetSciSbm.Count.Directed
-import all NetSciSbm.Count.Multigraphs
-import all NetSciSbm.Count.SimpleGraphs
-import all NetSciSbm.ForMathlib.Algebra.OrderedPairs
-import all NetSciSbm.ForMathlib.Analysis.LogFactorial
-import all NetSciSbm.ForMathlib.Combinatorics.Compositions
-import all NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
-import all NetSciSbm.ForMathlib.Combinatorics.Multichoose
-import all NetSciSbm.ForMathlib.MeasureTheory.DirichletFintype
-import all NetSciSbm.ForMathlib.MeasureTheory.ExpDensity
-import all NetSciSbm.ForMathlib.Topology.HasSumPi
-import all NetSciSbm.Likelihood.Microcanonical
-import all NetSciSbm.Likelihood.Poisson
-import all NetSciSbm.Prior.Partition
-import all NetSciSbm.Prior.Simplex
 import all MarkovChains
 import all MarkovChains.Basic
 import all MarkovChains.Convergence.Basic
@@ -52,48 +46,7 @@ import all MarkovChains.Period.Basic
 import all MarkovChains.PerronFrobenius.Basic
 import all MarkovChains.Reversible.Basic
 import all MarkovChains.Stationary.Basic
-import all Karrer2011.Basic.Analysis.SpecialFunctions.LogTangent
-import all Karrer2011.Basic.Probability.Gamma
-import all Karrer2011.Basic.Probability.PoissonPi
-import all Karrer2011.Bridge
-import all Karrer2011.Conclusions
-import all Karrer2011.ConjugatePrior
-import all Karrer2011.Defs
-import all Karrer2011.DegreeCorrected
-import all Karrer2011.Generation
-import all Karrer2011.Heuristic
-import all Karrer2011.Introduction
-import all Karrer2011.Model
-import all Karrer2011.Regroup
-import all Karrer2011.Results
-import all Karrer2011.StandardSBM
-import all Karrer2011.VertexMove
-import all Peixoto2012.Basic.Analysis.SpecialFunctions.BinaryEntropy
-import all Peixoto2012.Canonical
-import all Peixoto2012.Defs
-import all Peixoto2012.Detection.Bias
-import all Peixoto2012.Detection.Greedy
-import all Peixoto2012.Detection.LogLikelihood
-import all Peixoto2012.Detection.Sampler
-import all Peixoto2012.External.BickelChen2009.Basic
-import all Peixoto2012.External.King2004.Basic
-import all Peixoto2012.External.Taylor1981.Basic
-import all Peixoto2012.External.TrevesPanzeri1995.Basic
-import all Peixoto2012.HardConstraints.Configurations
-import all Peixoto2012.HardConstraints.Expansions
-import all Peixoto2012.HardConstraints.Heuristic
-import all Peixoto2012.HardConstraints.Probabilities
-import all Peixoto2012.KarrerNewman
-import all Peixoto2012.Multigraphs.Count
-import all Peixoto2012.Multigraphs.SoftDegree
-import all Peixoto2012.Multigraphs.SoftMaximum
-import all Peixoto2012.Multigraphs.Standard
-import all Peixoto2012.SimpleGraphs.Count
-import all Peixoto2012.SimpleGraphs.SoftDegree
-import all Peixoto2012.SimpleGraphs.SoftMaximum
-import all Peixoto2012.SimpleGraphs.Standard
 import all Fosdick2018.Basic.Algebra.BigOperators
-import all Fosdick2018.Basic.LinearAlgebra.MatrixPositive
 import all Fosdick2018.Defs
 import all Fosdick2018.External.Havel1955.Basic
 import all Fosdick2018.External.Nishimura2018.Basic
@@ -179,7 +132,7 @@ a library this repository requires. The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("Markov chains, uniqueness", ``MarkovChain.IsStationary.eq_of_isIrreducible),
    ("Markov chains, convergence", ``MarkovChain.tendsto_pow_apply),
-   ("Taylor 1981, switchings of simple graphs", ``External.Taylor1981.switching_connected),
+   ("Taylor 1981, switchings of simple graphs", ``SimpleGraph.reflTransGen_switchStep),
    ("Taylor 1981, connected graphs", ``External.Taylor1981.connected_switching_connected),
    ("Rao et al. 1996, directed graphs", ``External.Rao1996.switching_reversal_connected),
    ("Markov chains, existence", ``MarkovChain.exists_isStationary),
@@ -434,8 +387,7 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 /-- The roots of the modules that the audit covers: this repository's and those of the libraries it
 requires. -/
 meta def libraryRoots : List Name :=
-  [`NetworkScience, `NetSciCommunityDetection, `NetSciNetworkGeneration, `NetSciSbm,
-   `MarkovChains, `Karrer2011, `Peixoto2012, `Fosdick2018]
+  [`NetworkScience, `NetSciNetworkGeneration, `MarkovChains, `Fosdick2018]
 
 /-- Whether `m` is a module of the libraries: under one of `libraryRoots`, but not a Challenge. -/
 meta def isLibraryModule (m : Name) : Bool :=

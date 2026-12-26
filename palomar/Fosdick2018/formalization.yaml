@@ -52,9 +52,9 @@ sources:
     location: "Combinatorial Mathematics VIII, Lecture Notes in Mathematics 884, 314-336 (1981)"
     relationship: "background"
     note: >-
-      Double edge swaps connect the simple graphs with given degrees, from the repository
-      lean4-peixoto2012, and the connected ones, proved by an argument of this formalization. The source
-      was read in its abstract only.
+      Double edge swaps connect the simple graphs with given degrees, from the collection's root library,
+      lean4-netsci, and the connected ones, proved by an argument of this formalization. The source was
+      read in its abstract only.
   - title: "Poznamka o existenci konecnych grafu"
     authors:
       - "Vaclav Havel"
@@ -94,7 +94,7 @@ sources:
       in- and out-degrees, proved by an argument of this formalization. The source was not consulted.
 
 related_formalizations:
-  - id: "https://github.com/formal-network-science/lean4-peixoto2012"
+  - id: "https://github.com/formal-network-science/lean4-netsci"
     relationship: "builds-on"
     note: >-
       Lean 4: double edge swaps connect the simple graphs with given degrees, which Lemma 2.11 uses.
@@ -540,6 +540,6 @@ alignment:
 acknowledgements: >-
   Mathlib (matrices, multisets, unordered pairs, perfect matchings and simple graphs). The package
   MarkovChains (https://github.com/vltanh/lean4-markov-chains), for the convergence of finite Markov
-  chains, and the repository lean4-peixoto2012
-  (https://github.com/formal-network-science/lean4-peixoto2012), for the connectivity of the simple graphs
-  with given degrees under double edge swaps.
+  chains, and the collection's root library lean4-netsci
+  (https://github.com/formal-network-science/lean4-netsci), for the connectivity of the simple graphs
+  with given degrees under double edge swaps and for the irreducible matrices.

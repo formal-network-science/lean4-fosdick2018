@@ -2,7 +2,7 @@ module
 
 public import Fosdick2018.Graph.Swaps
 public import NetworkScience.Multigraph.Basic
-public import Peixoto2012.External.Taylor1981.Basic
+public import NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
 
 /-! # Simple graphs and multigraphs of the libraries as loopy multigraphs
 
@@ -76,7 +76,7 @@ theorem exists_ofSimpleGraph {G : LoopyMultigraph V} (h : Kind.simple.Allows G) 
   exact ⟨fun h => h.1, fun h => ⟨h, h1 e h⟩⟩
 
 /-- A switching of simple graphs is a double edge swap. -/
-theorem isSwap_ofSimpleGraph {G H : SimpleGraph V} (h : External.Taylor1981.SwitchStep G H) :
+theorem isSwap_ofSimpleGraph {G H : SimpleGraph V} (h : SimpleGraph.SwitchStep G H) :
     IsSwap (ofSimpleGraph G) (ofSimpleGraph H) := by
   classical
   obtain ⟨u, v, x, y, huv, hxy, huy, hxv, h1, h2, hne, hE⟩ := h

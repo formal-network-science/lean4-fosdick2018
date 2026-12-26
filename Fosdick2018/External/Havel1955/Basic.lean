@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Peixoto2012.External.Taylor1981.Basic
+public import NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
 
 /-! # The Havel–Hakimi theorem and algorithm
 
@@ -152,11 +152,11 @@ theorem tay_exists_switching_inter {k : V → ℕ} {v : V} {T : Finset V} (hT : 
       omega
   have hwv : w ≠ v := fun h => hvt (h ▸ htw.symm)
   have hvt' : v ≠ t := fun h => hT.notMem (h ▸ ht)
-  obtain ⟨G', hsw⟩ := External.Taylor1981.samp_exists_isSwitching (G := G) hsv htw.symm hvt' hws hvt
+  obtain ⟨G', hsw⟩ := SimpleGraph.exists_isSwitching (G := G) hsv htw.symm hvt' hws hvt
     (fun h => hsw h.symm) (by simp [hwv.symm, hvt'])
-  have hadj := External.Taylor1981.samp_isSwitching_adj hsw
+  have hadj := hsw.adj_iff
   refine ⟨G', fun i => ?_, Set.ncard_lt_ncard (Set.ssubset_iff_exists.2 ⟨?_, t, ⟨ht, ?_⟩, ?_⟩)⟩
-  · rw [External.Taylor1981.samp_isSwitching_card_neighborSet hsw, Nat.card_coe_set_eq, hG]
+  · rw [hsw.card_neighborSet, Nat.card_coe_set_eq, hG]
   · rintro a ⟨ha, hva⟩
     refine ⟨ha, (hadj v a).2 (Or.inl ⟨hva, ?_, ?_⟩)⟩
     · have : a ≠ s := fun h => hsT (h ▸ ha)

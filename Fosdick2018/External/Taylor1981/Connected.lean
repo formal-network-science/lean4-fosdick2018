@@ -4,7 +4,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Data.Set.Card
-public import Peixoto2012.External.Taylor1981.Basic
+public import NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
 
 /-! # Connected graphs with the same degrees are joined by switchings through connected graphs
 
@@ -132,14 +132,14 @@ def ConnectedOn (s : Finset V) (G : SimpleGraph V) : Prop :=
 
 /-- A switching between two graphs that are connected on `s`. -/
 def ConnectedStep (s : Finset V) (G H : SimpleGraph V) : Prop :=
-  SwitchStep G H ∧ ConnectedOn s G ∧ ConnectedOn s H
+  SimpleGraph.SwitchStep G H ∧ ConnectedOn s G ∧ ConnectedOn s H
 
 variable {s : Finset V} {G G' H : SimpleGraph V} {u : V}
 
 /-- A switching step is undone by a switching step. -/
-theorem tay_switchStep_symm (h : SwitchStep G H) : SwitchStep H G := by
+theorem tay_switchStep_symm (h : SimpleGraph.SwitchStep G H) : SimpleGraph.SwitchStep H G := by
   obtain ⟨a, b, c, d, h⟩ := h
-  exact ⟨a, d, c, b, samp_isSwitching_symm h⟩
+  exact ⟨a, d, c, b, h.symm⟩
 
 /-- A sequence of switchings through connected graphs is undone by another. -/
 theorem tay_reflTransGen_symm (h : Relation.ReflTransGen (ConnectedStep s) G H) :
@@ -155,7 +155,7 @@ theorem tay_card_neighborSet (h : Relation.ReflTransGen (ConnectedStep s) G H) (
   | refl => rfl
   | tail _ h ih =>
     obtain ⟨⟨a, b, c, d, h⟩, -⟩ := h
-    exact (samp_isSwitching_card_neighborSet h i).trans ih
+    exact (h.card_neighborSet i).trans ih
 
 /-- The last graph of a sequence of switchings through connected graphs is connected. -/
 theorem tay_connectedOn (h : Relation.ReflTransGen (ConnectedStep s) G H) (hG : ConnectedOn s G) :
@@ -165,10 +165,10 @@ theorem tay_connectedOn (h : Relation.ReflTransGen (ConnectedStep s) G H) (hG : 
   | tail _ h => exact h.2.2
 
 /-- A switching keeps the edges between the vertices of `s`. -/
-theorem tay_mem_of_switchStep (h : SwitchStep G H) (hG : ∀ a b, G.Adj a b → a ∈ s) (a b : V)
-    (hab : H.Adj a b) : a ∈ s := by
+theorem tay_mem_of_switchStep (h : SimpleGraph.SwitchStep G H) (hG : ∀ a b, G.Adj a b → a ∈ s)
+    (a b : V) (hab : H.Adj a b) : a ∈ s := by
   obtain ⟨u, v, x, y, h⟩ := h
-  have hadj := samp_isSwitching_adj h a b
+  have hadj := h.adj_iff a b
   obtain ⟨huv, hxy, -⟩ := h
   rcases hadj.1 hab with h | h | h
   · exact hG a b h.1
@@ -225,10 +225,10 @@ theorem tay_exists_exchange_step [Finite V] (hG : ∀ a b, G.Adj a b → a ∈ s
   rw [SimpleGraph.deleteIncidenceSet_adj] at hxz hzy'
   obtain ⟨hxz, -, hzu⟩ := hxz
   have hzy'' : ¬ G.Adj z y := fun h => hzy' ⟨h, hzu, huy.ne'⟩
-  obtain ⟨G', hsw⟩ := samp_exists_isSwitching (G := G) huy hxz.symm hxu.symm hzy hux hzy''
+  obtain ⟨G', hsw⟩ := SimpleGraph.exists_isSwitching (G := G) huy hxz.symm hxu.symm hzy hux hzy''
     (by simp [hzu.symm, hxu.symm])
-  have hadj := samp_isSwitching_adj hsw
-  have hstep : SwitchStep G G' := ⟨_, _, _, _, hsw⟩
+  have hadj := hsw.adj_iff
+  have hstep : SimpleGraph.SwitchStep G G' := ⟨_, _, _, _, hsw⟩
   have hG' := tay_mem_of_switchStep hstep hG
   have hux' : G'.Adj u x := (hadj u x).2 (Or.inr (Or.inl rfl))
   have hdel : ∀ a b, (G.deleteIncidenceSet u).Adj a b → s(a, b) ≠ s(x, z) →
@@ -371,11 +371,11 @@ theorem tay_exists_join_step [Finite V] (hG : ConnectedOn s G) (hu : u ∈ s)
   have hwt' : w ≠ t := fun h => hwt (h ▸ .refl _)
   have hzq' : z ≠ q := fun h => hqz (h ▸ .refl _)
   have hwz' : w ≠ z := fun h => hwz (h ▸ .refl _)
-  obtain ⟨G', hsw⟩ := samp_exists_isSwitching (G := G) hGwq hGzt hwt' hzq'
+  obtain ⟨G', hsw⟩ := SimpleGraph.exists_isSwitching (G := G) hGwq hGzt hwt' hzq'
     (fun h => hwt (hDadj.2 ⟨h, hwu, htu⟩).reachable)
     (fun h => hqz (hDadj.2 ⟨h, hzu, hqu⟩).symm.reachable) (by simp [hwz', hwt'])
-  have hadj := samp_isSwitching_adj hsw
-  have hstep : SwitchStep G G' := ⟨_, _, _, _, hsw⟩
+  have hadj := hsw.adj_iff
+  have hstep : SimpleGraph.SwitchStep G G' := ⟨_, _, _, _, hsw⟩
   have hG' := tay_mem_of_switchStep hstep hG.1
   have hD'adj : ∀ {a b}, (G'.deleteIncidenceSet u).Adj a b ↔ G'.Adj a b ∧ a ≠ u ∧ b ≠ u :=
     SimpleGraph.deleteIncidenceSet_adj
@@ -499,17 +499,19 @@ theorem tay_exists_neighborSet_eq [Finite V] (hG : ConnectedOn s G) (hH : Connec
 
 omit [DecidableEq V] in
 /-- A switching of the graph without `u` is one of the graph, with the same neighbours of `u`. -/
-theorem tay_exists_lift {B : SimpleGraph V} (h : SwitchStep (G.deleteIncidenceSet u) B) :
-    ∃ G', SwitchStep G G' ∧ G'.deleteIncidenceSet u = B ∧ G'.neighborSet u = G.neighborSet u := by
+theorem tay_exists_lift {B : SimpleGraph V}
+    (h : SimpleGraph.SwitchStep (G.deleteIncidenceSet u) B) :
+    ∃ G', SimpleGraph.SwitchStep G G' ∧ G'.deleteIncidenceSet u = B ∧
+      G'.neighborSet u = G.neighborSet u := by
   obtain ⟨a, b, c, d, h⟩ := h
-  have hB := samp_isSwitching_adj h
+  have hB := h.adj_iff
   obtain ⟨hab, hcd, had, hcb, had', hcb', hne, -⟩ := h
   simp only [SimpleGraph.deleteIncidenceSet_adj] at hab hcd had' hcb' hB
   obtain ⟨hab, hau, hbu⟩ := hab
   obtain ⟨hcd, hcu, hdu⟩ := hcd
-  obtain ⟨G', hsw⟩ := samp_exists_isSwitching (G := G) hab hcd had hcb
+  obtain ⟨G', hsw⟩ := SimpleGraph.exists_isSwitching (G := G) hab hcd had hcb
     (fun h => had' ⟨h, hau, hdu⟩) (fun h => hcb' ⟨h, hcu, hbu⟩) hne
-  have hadj := samp_isSwitching_adj hsw
+  have hadj := hsw.adj_iff
   refine ⟨G', ⟨_, _, _, _, hsw⟩, ?_, ?_⟩
   · ext i j
     rw [SimpleGraph.deleteIncidenceSet_adj, hadj, hB]
@@ -634,7 +636,7 @@ the switching of `uy`, `xz` into `ux`, `yz` leaves the graph without `u` connect
 has the same neighbours in both, and then `u` is removed. -/
 theorem connected_switching_connected [Finite V] {G H : SimpleGraph V} (hG : G.Connected)
     (hH : H.Connected) (hdeg : ∀ i, Nat.card (G.neighborSet i) = Nat.card (H.neighborSet i)) :
-    Relation.ReflTransGen (fun A B => SwitchStep A B ∧ B.Connected) G H := by
+    Relation.ReflTransGen (fun A B => SimpleGraph.SwitchStep A B ∧ B.Connected) G H := by
   classical
   have := Fintype.ofFinite V
   have := hG.nonempty

@@ -351,7 +351,7 @@ theorem swapsWithin_simple {G H : LoopyMultigraph V}
   obtain ⟨hH1, hH2⟩ := mem_vertexSpace.1 hH
   obtain ⟨G, rfl⟩ := exists_ofSimpleGraph hG2
   obtain ⟨H, rfl⟩ := exists_ofSimpleGraph hH2
-  have h := External.Taylor1981.switching_connected G H fun i => by
+  have h := SimpleGraph.reflTransGen_switchStep G H fun i => by
     rw [← degree_ofSimpleGraph, ← degree_ofSimpleGraph, hG1, hH1]
   clear hH hH1 hH2
   induction h with
@@ -364,7 +364,7 @@ theorem swapsWithin_simple {G H : LoopyMultigraph V}
 /-- **Lemma 2.11** (`stub_simple_connected`). The graph of stub-labeled simple graphs is a strongly
 connected graph (Berge 1962, Eggleton and Holton 1981, Taylor 1981, and others). The paper gives no
 proof. The switchings of the vertex-labeled graphs are those of
-`External.Taylor1981.switching_connected`, whose proof reduces the number of edges in which the two
+`SimpleGraph.reflTransGen_switchStep`, whose proof reduces the number of edges in which the two
 graphs differ, by a switching in one or the other graph. -/
 theorem lemma2_11 (k : V → ℕ) :
     StronglyConnected (graphOfGraphs (stubSpace .simple k)) := by
